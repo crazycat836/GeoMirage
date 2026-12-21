@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Locate, Wand2 } from 'lucide-react'
+import { Locate, RotateCcw, Wand2 } from 'lucide-react'
 import Modal from '../Modal'
+import PanelTabs, { panelPropsForTab } from '../ui/PanelTabs'
 import { useT } from '../../i18n'
+import type { StringKey } from '../../i18n'
 import { useToastContext } from '../../contexts/ToastContext'
-import { useSimState } from '../../contexts/SimContext'
+import { useSimActions, useSimState } from '../../contexts/SimContext'
+import { useDeviceContext } from '../../contexts/DeviceContext'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readJSON, writeJSON } from '../../lib/local-storage'
 import * as api from '../../services/api'
@@ -40,6 +43,23 @@ function saveAnchor(anchor: StoredAnchor): void {
   writeJSON(STORAGE_KEYS.goldDittoAnchor, anchor)
 }
 
+type GoldDittoTab = 'quick' | 'guided'
+
+// Community workflow (Threads posts by Pikmin Bloom players): the gold
+// flower is pulled on real GPS while the game still shows the map it
+// loaded at the spoofed spot. Only step 3 is something GeoMirage can do;
+// the rest happens on the iPhone.
+const GUIDED_STEPS: readonly StringKey[] = [
+  'settings.gold_ditto_step1',
+  'settings.gold_ditto_step2',
+  'settings.gold_ditto_step3',
+  'settings.gold_ditto_step4',
+  'settings.gold_ditto_step5',
+  'settings.gold_ditto_step6',
+  'settings.gold_ditto_step7',
+]
+const RESTORE_STEP_INDEX = 2
+
 /**
  * Gold Ditto (拉金盆) configuration + one-shot trigger.
  *
@@ -53,6 +73,9 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
   const t = useT()
   const { showToast } = useToastContext()
   const { currentPosition } = useSimState()
+  const { handleRestore } = useSimActions()
+  const { connectedDevices } = useDeviceContext()
+  const [tab, setTab] = useState<GoldDittoTab>('quick')
 
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
@@ -112,7 +135,24 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
     saveAnchor(parsed)
     setBusy(true)
     try {
-      await api.goldDittoCycle(parsed.lat, parsed.lng)
+      // Every connected iPhone has to make the jump, not only the primary.
+      const udids = connectedDevices.map((d) => d.udid)
+      if (udids.length >= 2) {
+        const results = await Promise.allSettled(
+          udids.map((u) => api.goldDittoCycle(parsed.lat, parsed.lng, u)),
+        )
+        const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+        if (failed.length === results.length) {
+          throw failed[0].reason instanceof Error ? failed[0].reason : new Error(String(failed[0].reason))
+        }
+        if (failed.length > 0) {
+          showToast(t('settings.gold_ditto_partial', { ok: results.length - failed.length, total: results.length }))
+          onClose()
+          return
+        }
+      } else {
+        await api.goldDittoCycle(parsed.lat, parsed.lng)
+      }
       showToast(t('settings.gold_ditto_pulled'))
       onClose()
     } catch (e: unknown) {
@@ -121,11 +161,55 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
     } finally {
       setBusy(false)
     }
-  }, [parsed, busy, showToast, t, onClose])
+  }, [parsed, busy, connectedDevices, showToast, t, onClose])
 
   return (
     <Modal open={open} onClose={onClose} title={t('settings.gold_ditto_title')} dataFc="modal.gold-ditto">
-      <div className="flex flex-col gap-3 p-4 min-w-[320px]">
+      <div className="flex flex-col gap-3 p-4 min-w-[320px] max-w-[420px]">
+        <PanelTabs<GoldDittoTab>
+          tabs={[
+            { id: 'quick', label: t('settings.gold_ditto_tab_quick') },
+            { id: 'guided', label: t('settings.gold_ditto_tab_guided') },
+          ]}
+          activeId={tab}
+          onChange={setTab}
+          ariaLabel={t('settings.gold_ditto_title')}
+        />
+
+        {tab === 'guided' ? (
+          <div {...panelPropsForTab('guided')} className="flex flex-col gap-2">
+            <p className="text-[11px] text-[var(--color-text-3)]">
+              {t('settings.gold_ditto_guided_help')}
+            </p>
+            <ol className="flex flex-col gap-1.5 list-decimal pl-5 text-[12px] text-[var(--color-text-2)]">
+              {GUIDED_STEPS.map((key, i) => (
+                <li key={key}>
+                  <span>{t(key)}</span>
+                  {i === RESTORE_STEP_INDEX && (
+                    <button
+                      type="button"
+                      className="action-btn primary text-[11px] mt-1 flex"
+                      onClick={() => handleRestore()}
+                      disabled={connectedDevices.length === 0}
+                    >
+                      <RotateCcw width={12} height={12} />
+                      {t('settings.gold_ditto_restore_now')}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="text-[11px] text-[var(--color-text-3)]">
+              {t('settings.gold_ditto_cooldown_note')}
+            </p>
+            <div className="flex items-center justify-end">
+              <button type="button" className="action-btn text-[11px]" onClick={onClose}>
+                {t('panel.close')}
+              </button>
+            </div>
+          </div>
+        ) : (
+        <div {...panelPropsForTab('quick')} className="flex flex-col gap-3">
         <p className="text-[11px] text-[var(--color-text-3)]">
           {t('settings.gold_ditto_help')}
         </p>
@@ -197,6 +281,8 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
             {t('settings.gold_ditto_pull')}
           </button>
         </div>
+        </div>
+        )}
       </div>
     </Modal>
   )
