@@ -1,15 +1,14 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron')
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron')
 const path = require('path')
 const netSocket = require('net')
 const { pathToFileURL } = require('url')
 const os = require('os')
 const fs = require('fs')
-const { spawn, execFile } = require('child_process')
+const { spawn } = require('child_process')
 const { buildElevatedBackendCommand, buildElevatedBackendScript } = require('./backend-command')
 const { DEV_SERVER_URL, isAppUrl, isExternalHttps } = require('./navigation')
 const { pickUiLang, adminPrompt } = require('./locale')
 const { createRenderMode, isGpuCrash, isRendererCrash } = require('./render-mode')
-const { createMacUpdater } = require('./updater')
 
 // Single source of truth for the app version — same file Electron already
 // consumes for `app.getVersion()` / auto-updater metadata.
@@ -112,38 +111,6 @@ ipcMain.handle('render-mode:set', (_e, mode) => {
 })
 ipcMain.handle('app:relaunch', () => { relaunchApp() })
 
-// ── In-app update (packaged macOS only) ─────────────────────────────
-const updater = createMacUpdater({
-  platform: process.platform,
-  packaged: app.isPackaged,
-  execPath: process.execPath,
-  arch: process.arch,
-  version: APP_VERSION,
-  pid: process.pid,
-  tmpDir: os.tmpdir(),
-  fetch: (url, init) => net.fetch(url, init),
-  execFile: (cmd, args) => new Promise((resolve, reject) => {
-    execFile(cmd, args, (err, stdout) => (err ? reject(err) : resolve({ stdout })))
-  }),
-  spawnDetached: (cmd, args) => {
-    spawn(cmd, args, { detached: true, stdio: 'ignore' }).unref()
-  },
-  send: (payload) => {
-    for (const w of BrowserWindow.getAllWindows()) {
-      try { w.webContents.send('update:status', payload) } catch { /* window closing */ }
-    }
-  },
-})
-ipcMain.handle('update:supported', () => updater.status())
-ipcMain.handle('update:download', () => updater.download())
-ipcMain.handle('update:install', () => {
-  const r = updater.install()
-  // The swap script waits for this process to exit before replacing the
-  // bundle; the root backend follows on its own (GEOMIRAGE_PARENT_PID).
-  if (r.ok) setTimeout(() => app.quit(), 300)
-  return r
-})
-
 // Strip the default "File Edit View Window Help" menubar — GeoMirage has its
 // own in-window controls and the native menu only adds noise on Windows.
 Menu.setApplicationMenu(null)
@@ -244,7 +211,7 @@ function portInUse(port) {
   })
 }
 
-// After a relaunch (render-mode switch, update) the previous root backend
+// After a relaunch (render-mode switch) the previous root backend
 // is still shutting down: it notices its parent is gone within a second,
 // then clears each device's location before it exits. Starting the new one
 // while the port is held makes it exit at once, so wait for the port.

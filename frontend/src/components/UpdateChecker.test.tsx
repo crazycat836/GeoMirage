@@ -35,39 +35,3 @@ describe('UpdateChecker dialog keyboard', () => {
     expect(dialog.contains(document.activeElement)).toBe(true)
   })
 })
-
-describe('UpdateChecker in-app update', () => {
-  it('downloads, shows progress and installs through the desktop bridge', async () => {
-    let push: (s: unknown) => void = () => {}
-    const bridge = {
-      updateSupported: vi.fn(async () => ({ supported: true, reason: null })),
-      updateDownload: vi.fn(async () => ({ ok: true, version: '999.0.0' })),
-      updateInstall: vi.fn(async () => ({ ok: true })),
-      onUpdateStatus: vi.fn((cb: (s: unknown) => void) => { push = cb; return () => {} }),
-    }
-    vi.stubGlobal('geoMirage', bridge)
-    await renderOpen()
-    fireEvent.click(await screen.findByText('Update now'))
-    await waitFor(() => expect(bridge.updateDownload).toHaveBeenCalled())
-    act(() => push({ phase: 'downloading', percent: 40 }))
-    expect((screen.getByText('Downloading 40%') as HTMLButtonElement).disabled).toBe(true)
-    act(() => push({ phase: 'ready', version: '999.0.0' }))
-    fireEvent.click(screen.getByText('Restart and update'))
-    expect(bridge.updateInstall).toHaveBeenCalled()
-  })
-
-  it('falls back to the release page when the download fails', async () => {
-    let push: (s: unknown) => void = () => {}
-    vi.stubGlobal('geoMirage', {
-      updateSupported: async () => ({ supported: true, reason: null }),
-      updateDownload: async () => ({ ok: true }),
-      updateInstall: async () => ({ ok: true }),
-      onUpdateStatus: (cb: (s: unknown) => void) => { push = cb; return () => {} },
-    })
-    await renderOpen()
-    fireEvent.click(await screen.findByText('Update now'))
-    act(() => push({ phase: 'error', message: 'checksum mismatch' }))
-    expect(screen.getByRole('alert').textContent).toContain('checksum mismatch')
-    expect(screen.getByText('Download')).toBeTruthy()
-  })
-})
