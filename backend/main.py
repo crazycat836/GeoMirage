@@ -345,8 +345,10 @@ async def lifespan(application: FastAPI):
         from services.geocoding import close_client as close_geocoding_client
         from services.geocoding_google import close_client as close_google_client
         from services.geocoding_photon import close_client as close_photon_client
+        from services.geocoding_arcgis import close_client as close_arcgis_client
         await close_geocoding_client()
         await close_photon_client()
+        await close_arcgis_client()
         await close_google_client()
     except Exception:
         logger.exception("shutdown: close_geocoding_client failed")

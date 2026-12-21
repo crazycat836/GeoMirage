@@ -360,6 +360,12 @@ export const STRINGS = {
   'panel.waypoint_start': { zh: '起點', en: 'Start' },
   // Gold Ditto (拉金盆) — Pikmin Bloom game-assist one-shot action.
   // Settings menu row + dialog body.
+  'settings.coord_system': { zh: '座標系統', en: 'Coordinate system' },
+  'settings.coord_gcj02': { zh: 'GCJ-02 (高德、騰訊)', en: 'GCJ-02 (Amap, Tencent)' },
+  'settings.coord_bd09': { zh: 'BD-09 (百度)', en: 'BD-09 (Baidu)' },
+  'settings.coord_order': { zh: '座標順序', en: 'Coordinate order' },
+  'settings.coord_order_latlng': { zh: '緯度, 經度', en: 'Lat, Lng' },
+  'settings.coord_order_lnglat': { zh: '經度, 緯度', en: 'Lng, Lat' },
   'settings.gold_ditto': { zh: '拉金盆', en: 'Gold Ditto' },
   'settings.gold_ditto_title': { zh: '拉金盆設定', en: 'Gold Ditto' },
   'settings.gold_ditto_help': { zh: '操作流程:手動飛到金盆點開花苞,等看到「在特殊花朵上往下滑動就能獲得獎勵」提示後,按下「拉金盆」即可。下方座標為你的真實位置 (A),只需設定一次。', en: 'Workflow: manually fly to a gold flower spot, open the bud in-game, wait for the "swipe down" prompt, then press Pull. The coordinate below is your real-world position (A); set it once.' },

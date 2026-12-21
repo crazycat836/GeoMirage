@@ -2,6 +2,7 @@
 // call site keeps the exact output it had before these were extracted.
 
 import type { StringKey } from '../i18n'
+import { fromWgs84, getCoordFormat, toDisplayPair } from './coordFormat'
 
 interface LatLng {
   lat: number
@@ -10,9 +11,14 @@ interface LatLng {
 
 export const KM_THRESHOLD_M = 1000
 
+// Display helpers below take WGS84 input and render it in the user's
+// coordinate format (datum + axis order, see lib/coordFormat). With the
+// default format (WGS84, lat first) the output is unchanged.
+
 /** "25.033000, 121.565400" — plain comma-joined pair. */
 export function formatCoord(c: LatLng, precision = 6): string {
-  return `${c.lat.toFixed(precision)}, ${c.lng.toFixed(precision)}`
+  const [a, b] = toDisplayPair(c)
+  return `${a.toFixed(precision)}, ${b.toFixed(precision)}`
 }
 
 /** One axis of a cardinal coordinate, split for layouts that style the
@@ -32,14 +38,18 @@ export function formatCardinalAxis(
 /** "25.03300°N · 121.56540°E" — dock/waypoint cardinal style. Negative
  *  latitudes read °S and negative longitudes °W, as absolute values. */
 export function formatCoordCardinal(c: LatLng, precision = 5): string {
-  const lat = formatCardinalAxis(c.lat, 'lat', precision)
-  const lng = formatCardinalAxis(c.lng, 'lng', precision)
+  // Hemisphere letters label each axis, so the order stays lat first; only
+  // the datum follows the setting.
+  const d = fromWgs84(c, getCoordFormat().system)
+  const lat = formatCardinalAxis(d.lat, 'lat', precision)
+  const lng = formatCardinalAxis(d.lng, 'lng', precision)
   return `${lat.value}°${lat.hemisphere} · ${lng.value}°${lng.hemisphere}`
 }
 
 /** "25.033000°, 121.565400°" — degree-suffixed list-row style. */
 export function formatCoordDegrees(c: LatLng, precision = 6): string {
-  return `${c.lat.toFixed(precision)}°, ${c.lng.toFixed(precision)}°`
+  const [a, b] = toDisplayPair(c)
+  return `${a.toFixed(precision)}°, ${b.toFixed(precision)}°`
 }
 
 /** Compact "lat,lng" signature for memo/marker identity keys. */

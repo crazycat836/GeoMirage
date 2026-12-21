@@ -25,9 +25,13 @@ export const STORAGE_KEYS = {
   // and forwarded only to the local backend, never to a third party.
   googlePlacesKey: 'geomirage.google_places_key',
   // Forward-geocoding provider the search box uses. One of
-  // 'nominatim' | 'photon' | 'google'. Persisted so the user's choice
+  // 'arcgis' | 'nominatim' | 'photon' | 'google'. Persisted so the user's choice
   // survives reloads; 'google' additionally requires `googlePlacesKey`.
   searchProvider: 'geomirage.search_provider',
+  // Coordinate format for display / copy / typed input: JSON
+  // `{system: 'wgs84'|'gcj02'|'bd09', order: 'latlng'|'lnglat'}`. The map,
+  // stored bookmarks / routes, GPX and backups always stay WGS84.
+  coordFormat: 'geomirage.coord_format',
   // Last-selected movement speed: JSON `{moveMode, customSpeedKmh,
   // speedMinKmh, speedMaxKmh}`. Persisted so the speed the user picked
   // is reused on the next launch instead of resetting to Walking.

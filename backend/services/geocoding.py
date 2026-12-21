@@ -8,7 +8,7 @@ import httpx
 
 from config import NOMINATIM_BASE_URL, NOMINATIM_USER_AGENT
 from models.schemas import GeocodingResult
-from services import geocoding_google, geocoding_photon
+from services import geocoding_arcgis, geocoding_google, geocoding_photon
 from services.http_client import (
     GEOCODING_HTTP_TIMEOUT,
     make_async_client_singleton,
@@ -70,6 +70,8 @@ class GeocodingService:
         - ``"nominatim"`` -> Nominatim forward search (same OSM dataset used
           for reverse geocoding; strict 1 req/s).
         - ``"photon"`` -> Photon (keyless, OSM-backed, typeahead-friendly).
+        - ``"arcgis"`` -> Esri World Geocoder (keyless, global POIs with
+          Chinese names). Falls back to Photon when Esri fails.
 
         When ``provider`` is ``None`` (older clients), the legacy heuristic
         applies: Google if a key is present, else Photon.
@@ -88,7 +90,7 @@ class GeocodingService:
         google_key:
             User-supplied Google Places API key forwarded by the renderer.
         provider:
-            ``"nominatim" | "photon" | "google"`` or ``None`` for the legacy
+            ``"arcgis" | "nominatim" | "photon" | "google"`` or ``None`` for the legacy
             key-presence heuristic.
 
         Returns
@@ -108,6 +110,12 @@ class GeocodingService:
             return await geocoding_photon.search(query, limit=limit, lang=lang)
         if selected == "nominatim":
             return await self._nominatim_search(query, limit=limit, lang=lang)
+        if selected == "arcgis":
+            arcgis = await geocoding_arcgis.search(query, limit=limit, lang=lang)
+            if arcgis is not None:
+                return arcgis
+            # Esri unavailable — keep the search box working on Photon.
+            return await geocoding_photon.search(query, limit=limit, lang=lang)
         return await geocoding_photon.search(query, limit=limit, lang=lang)
 
     async def _nominatim_search(

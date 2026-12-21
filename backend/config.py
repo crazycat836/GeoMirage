@@ -37,6 +37,10 @@ NOMINATIM_BASE_URL = os.environ.get(
 # Keyless, OSM-backed, and tuned for typeahead/typo tolerance, so it beats
 # Nominatim for the search box. Overridable for self-hosted instances.
 PHOTON_BASE_URL = os.environ.get("PHOTON_BASE_URL", "https://photon.komoot.io")
+ARCGIS_GEOCODE_URL = os.environ.get(
+    "ARCGIS_GEOCODE_URL",
+    "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+)
 
 # Google Places (New) Text Search — opt-in, used only when the renderer
 # forwards a user-supplied API key on the request. The key never lives in

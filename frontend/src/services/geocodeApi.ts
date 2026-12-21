@@ -26,14 +26,18 @@ export interface ReverseGeocodeResult {
 
 /**
  * Forward geocode (search box). The provider is chosen by the user in
- * Settings ('nominatim' | 'photon' | 'google'), defaulting to Photon. When
+ * Settings ('arcgis' | 'nominatim' | 'photon' | 'google'), defaulting to ArcGIS. When
  * 'google' is selected the saved API key is read from localStorage and sent
  * as a header to the *local* backend only — it never reaches a third party
  * from here. (A missing key makes the backend degrade Google to Photon.)
  */
+/** Keyless Esri World Geocoder: global POIs with Chinese names. The backend
+ *  falls back to Photon when it is unavailable. */
+export const DEFAULT_SEARCH_PROVIDER = 'arcgis'
+
 export const searchAddress = (q: string, lang?: string) => {
   const googleKey = readLS(STORAGE_KEYS.googlePlacesKey)?.trim() || ''
-  const provider = readLS(STORAGE_KEYS.searchProvider)?.trim() || ''
+  const provider = readLS(STORAGE_KEYS.searchProvider)?.trim() || DEFAULT_SEARCH_PROVIDER
   const params = new URLSearchParams({ q })
   if (lang) params.set('lang', lang)
   if (provider) params.set('provider', provider)

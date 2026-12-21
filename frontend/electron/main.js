@@ -203,6 +203,10 @@ async function createWindow() {
       'a.tile.openstreetmap.fr',
       'b.tile.openstreetmap.fr',
       'c.tile.openstreetmap.fr',
+      // OpenTopoMap asks for an identifying User-Agent too.
+      'a.tile.opentopomap.org',
+      'b.tile.opentopomap.org',
+      'c.tile.opentopomap.org',
     ]
     session.defaultSession.webRequest.onBeforeSendHeaders((details, cb) => {
       try {

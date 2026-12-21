@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useT } from '../../i18n'
 import { useBookmarkContext } from '../../contexts/BookmarkContext'
 import { parseBulkCoords, type ParsedCoord } from '../../lib/parseBulkCoords'
+import { useCoordFormat } from '../../lib/coordFormat'
 import { displayPlaceName } from '../../lib/bookmarks'
 import Modal from '../Modal'
 
@@ -38,7 +39,8 @@ export default function BulkCoordsDialog({ open, mode, onCancel, onConfirm }: Bu
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const summaryId = useId()
 
-  const parsed = useMemo(() => parseBulkCoords(text), [text])
+  const coordFmt = useCoordFormat()
+  const parsed = useMemo(() => parseBulkCoords(text, coordFmt), [text, coordFmt])
 
   // Reset body when the dialog closes so a subsequent open starts clean.
   useEffect(() => {

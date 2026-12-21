@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useCoordFormat } from './lib/coordFormat'
 import type L from 'leaflet'
 import { useT } from './i18n'
 import type { StringKey } from './i18n/strings'
@@ -335,7 +336,14 @@ function AppShell() {
   // Physical PC coordinate pin — surfaced on the map after the user fires
   // a fly/teleport action from LocatePcButton; cleared on Refresh.
   const [pcMarkerCoord, setPcMarkerCoord] = useState<{ lat: number; lng: number } | null>(null)
-  const [layerKey, setLayerKey] = useState(() => readLS(STORAGE_KEYS.tileLayer) || 'osm')
+  // Subscribing here re-renders the shell when the coordinate format
+  // changes, so coordinate text across the app picks up the new format.
+  useCoordFormat()
+  // 'carto' was removed (its tiles now need an API key); fall back to OSM.
+  const [layerKey, setLayerKey] = useState(() => {
+    const saved = readLS(STORAGE_KEYS.tileLayer)
+    return saved && saved !== 'carto' ? saved : 'osm'
+  })
   const handleLayerChange = useCallback((key: string) => {
     setLayerKey(key)
     writeLS(STORAGE_KEYS.tileLayer, key)
