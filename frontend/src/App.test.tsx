@@ -105,7 +105,6 @@ vi.mock('./contexts/SimContext', () => {
 
 vi.mock('./components/MapView', () => ({ default: h.stub('MapView') }))
 vi.mock('./components/EtaBar', () => ({ default: h.stub('EtaBar') }))
-vi.mock('./components/UpdateChecker', () => ({ default: h.stub('UpdateChecker') }))
 vi.mock('./components/shell/TopBar', () => ({ default: h.stub('TopBar') }))
 vi.mock('./components/shell/Brand', () => ({ default: h.stub('Brand') }))
 vi.mock('./components/shell/SearchBar', () => ({ default: h.stub('SearchBar') }))

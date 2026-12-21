@@ -8,8 +8,6 @@ export const STORAGE_KEYS = {
   pauseMultiStop: 'geomirage.pause.multi_stop',
   pauseLoop: 'geomirage.pause.loop',
   pauseRandomWalk: 'geomirage.pause.random_walk',
-  updateDismissed: 'geomirage.update_check.dismissed',
-  updateLastCheck: 'geomirage.update_check.last_check',
   avatarSelection: 'geomirage.avatar_selection',
   avatarCustom: 'geomirage.avatar_custom',
   // Whether the bottom simulation dock is collapsed to its header only.
