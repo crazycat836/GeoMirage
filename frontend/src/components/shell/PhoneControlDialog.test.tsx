@@ -7,7 +7,7 @@ const off = { enabled: false, port: 8778, urls: [], pin: null, last_phone_second
 const on = { enabled: true, port: 8778, urls: ['http://192.168.1.5:8778/'], pin: '123456', last_phone_seconds_ago: 4 }
 
 const getPhoneControl = vi.fn(async () => off)
-const setPhoneControl = vi.fn(async () => on)
+const setPhoneControl = vi.fn(async (_enabled: boolean) => on)
 vi.mock('../../services/api', () => ({
   getPhoneControl: () => getPhoneControl(),
   setPhoneControl: (v: boolean) => setPhoneControl(v),
