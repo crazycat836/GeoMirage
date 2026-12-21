@@ -1,12 +1,15 @@
-const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron')
+const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron')
 const path = require('path')
+const netSocket = require('net')
 const { pathToFileURL } = require('url')
 const os = require('os')
 const fs = require('fs')
-const { spawn } = require('child_process')
+const { spawn, execFile } = require('child_process')
 const { buildElevatedBackendCommand, buildElevatedBackendScript } = require('./backend-command')
 const { DEV_SERVER_URL, isAppUrl, isExternalHttps } = require('./navigation')
 const { pickUiLang, adminPrompt } = require('./locale')
+const { createRenderMode, isGpuCrash, isRendererCrash } = require('./render-mode')
+const { createMacUpdater } = require('./updater')
 
 // Single source of truth for the app version — same file Electron already
 // consumes for `app.getVersion()` / auto-updater metadata.
@@ -17,6 +20,9 @@ const APP_VERSION = require('../package.json').version
 // backend is up) so the value we inject into the renderer is the fresh
 // one for this run, not a stale file from a previous crash.
 const TOKEN_FILE = path.join(os.homedir(), '.geomirage', 'token')
+
+// backend/config.py API_PORT; the renderer's default in src/lib/constants.ts.
+const BACKEND_PORT = 8777
 
 // Only an unpackaged run loads the dev server. A packaged build ignores
 // `--dev`, so whatever holds port 5173 can't serve the UI (and receive
@@ -56,6 +62,86 @@ ipcMain.handle('session:get-token', (event) => {
     throw new Error('session token is only available to the app page')
   }
   return readSessionToken()
+})
+
+// ── Render mode ─────────────────────────────────────────────────────
+// Decided before `ready`, because hardware acceleration can only be turned
+// off then. See render-mode.js for the boot-health rule.
+const renderMode = createRenderMode(app.getPath('userData'))
+const effectiveRenderMode = renderMode.startLaunch()
+let softwareFallbackTriggered = false
+if (effectiveRenderMode === 'software') {
+  app.disableHardwareAcceleration()
+  // Windows drivers that crash the separate GPU process still work with
+  // the GPU thread inside the browser process.
+  if (process.platform === 'win32') app.commandLine.appendSwitch('in-process-gpu')
+}
+
+function relaunchApp() {
+  try { stopBackend() } catch { /* already gone */ }
+  app.relaunch()
+  app.exit(0)
+}
+
+// The GPU or renderer process crashed in hardware mode: save software mode
+// and relaunch instead of leaving a black or frozen window.
+function fallbackToSoftware(why) {
+  if (effectiveRenderMode !== 'hardware' || softwareFallbackTriggered) return
+  softwareFallbackTriggered = true
+  console.warn('[render-mode] ' + why + ', switching to software rendering and relaunching')
+  renderMode.savePref({ mode: 'software', auto: true })
+  renderMode.markHealthy()
+  relaunchApp()
+}
+
+app.on('child-process-gone', (_e, details) => {
+  if (isGpuCrash(details)) fallbackToSoftware('GPU process gone (' + details.reason + ')')
+})
+
+ipcMain.handle('render-mode:get', () => {
+  const pref = renderMode.readPref()
+  return {
+    current: effectiveRenderMode,
+    saved: pref ? pref.mode : 'hardware',
+    auto: !!(pref && pref.auto && pref.mode === 'software'),
+  }
+})
+ipcMain.handle('render-mode:set', (_e, mode) => {
+  if (mode !== 'hardware' && mode !== 'software') return { ok: false }
+  return { ok: renderMode.savePref({ mode, auto: false }) }
+})
+ipcMain.handle('app:relaunch', () => { relaunchApp() })
+
+// ── In-app update (packaged macOS only) ─────────────────────────────
+const updater = createMacUpdater({
+  platform: process.platform,
+  packaged: app.isPackaged,
+  execPath: process.execPath,
+  arch: process.arch,
+  version: APP_VERSION,
+  pid: process.pid,
+  tmpDir: os.tmpdir(),
+  fetch: (url, init) => net.fetch(url, init),
+  execFile: (cmd, args) => new Promise((resolve, reject) => {
+    execFile(cmd, args, (err, stdout) => (err ? reject(err) : resolve({ stdout })))
+  }),
+  spawnDetached: (cmd, args) => {
+    spawn(cmd, args, { detached: true, stdio: 'ignore' }).unref()
+  },
+  send: (payload) => {
+    for (const w of BrowserWindow.getAllWindows()) {
+      try { w.webContents.send('update:status', payload) } catch { /* window closing */ }
+    }
+  },
+})
+ipcMain.handle('update:supported', () => updater.status())
+ipcMain.handle('update:download', () => updater.download())
+ipcMain.handle('update:install', () => {
+  const r = updater.install()
+  // The swap script waits for this process to exit before replacing the
+  // bundle; the root backend follows on its own (GEOMIRAGE_PARENT_PID).
+  if (r.ok) setTimeout(() => app.quit(), 300)
+  return r
 })
 
 // Strip the default "File Edit View Window Help" menubar — GeoMirage has its
@@ -147,12 +233,38 @@ function startBackendElevated(exe) {
   })
 }
 
-function startBackend() {
+// True while something accepts connections on the backend port.
+function portInUse(port) {
+  return new Promise((resolve) => {
+    const sock = netSocket.connect({ host: '127.0.0.1', port })
+    sock.setTimeout(500)
+    sock.once('connect', () => { sock.destroy(); resolve(true) })
+    sock.once('timeout', () => { sock.destroy(); resolve(false) })
+    sock.once('error', () => resolve(false))
+  })
+}
+
+// After a relaunch (render-mode switch, update) the previous root backend
+// is still shutting down: it notices its parent is gone within a second,
+// then clears each device's location before it exits. Starting the new one
+// while the port is held makes it exit at once, so wait for the port.
+async function waitForBackendPortFree(timeoutMs = 35000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    if (!(await portInUse(BACKEND_PORT))) return
+    await new Promise((r) => setTimeout(r, 500))
+  }
+  console.warn('[electron] backend port still in use, starting anyway')
+}
+
+async function startBackend() {
   const exe = resolveBackendExe()
   if (!exe) return
   if (process.platform === 'darwin') {
     // Still running from an earlier window of this same app session.
     if (elevatedBackendStarted || backendProc) return
+    elevatedBackendStarted = true
+    await waitForBackendPortFree()
     startBackendElevated(exe)
     return
   }
@@ -254,6 +366,10 @@ async function createWindow() {
   // Show the window once the first frame is painted. Combined with
   // backgroundColor above, this eliminates the blank/white boot state.
   mainWindow.once('ready-to-show', () => { mainWindow.show() })
+  mainWindow.webContents.once('did-finish-load', () => renderMode.markHealthy())
+  mainWindow.webContents.on('render-process-gone', (_e, details) => {
+    if (isRendererCrash(details)) fallbackToSoftware('renderer gone (' + details.reason + ')')
+  })
 
   // Open target="_blank" / external links in the user's default browser.
   // Only `https:` URLs are forwarded to the OS; `http:`, `file:`,

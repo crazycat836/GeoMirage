@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import pkg from '../../package.json';
 import { useT } from '../i18n';
 import { STORAGE_KEYS } from '../lib/storage-keys';
 import { readJSON, writeJSON } from '../lib/local-storage';
 import { openExternalOrDefault } from '../lib/open-external';
+import { desktopBridge, type UpdateStatus } from '../lib/desktopBridge';
 import Modal from './Modal';
 
 const CURRENT = pkg.version;
@@ -67,6 +68,23 @@ function isNewer(a: string, b: string): boolean {
 export default function UpdateChecker() {
   const t = useT();
   const [latest, setLatest] = useState<string | null>(null);
+  // In-app update (packaged macOS only). `null` = not offered here; the
+  // dialog then only links to the release page as before.
+  const [inApp, setInApp] = useState(false);
+  const [status, setStatus] = useState<UpdateStatus | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!latest) return;
+    const bridge = desktopBridge();
+    if (!bridge?.updateSupported || !bridge.updateDownload || !bridge.updateInstall) return;
+    let cancelled = false;
+    bridge.updateSupported()
+      .then((r) => { if (!cancelled) setInApp(!!r?.supported); })
+      .catch(() => { /* not offered */ });
+    const off = bridge.onUpdateStatus?.((s) => { if (!cancelled) setStatus(s); });
+    return () => { cancelled = true; off?.(); };
+  }, [latest]);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,10 +147,69 @@ export default function UpdateChecker() {
 
   if (!latest) return null;
 
+  const inProgress = status?.phase === 'downloading' || status?.phase === 'verifying';
+
   const dismiss = () => {
+    // The download runs in the main process; keep the dialog so its
+    // progress and the install button stay reachable.
+    if (inProgress) return;
     writeJSON(DISMISS_KEY, { version: latest, at: Date.now() });
     setLatest(null);
   };
+
+  const startDownload = async () => {
+    setStartError(null);
+    const bridge = desktopBridge();
+    if (!bridge?.updateDownload) return;
+    try {
+      const r = await bridge.updateDownload();
+      if (r.ok) setStatus({ phase: 'downloading', percent: 0 });
+      else setStartError(r.message ?? r.code ?? 'ERROR');
+    } catch (e) {
+      setStartError(String(e));
+    }
+  };
+
+  const install = () => {
+    desktopBridge()?.updateInstall?.().catch(() => { /* app is quitting */ });
+  };
+
+  const errorText = status?.phase === 'error' ? status.message : startError;
+
+  let primary: ReactNode;
+  if (inApp && status?.phase === 'ready') {
+    primary = (
+      <button type="button" className="action-btn primary flex-1" onClick={install}>
+        {t('update.install_restart')}
+      </button>
+    );
+  } else if (inApp && inProgress) {
+    primary = (
+      <button type="button" className="action-btn primary flex-1" disabled>
+        {status?.phase === 'downloading'
+          ? t('update.downloading', { n: status.percent })
+          : t('update.verifying')}
+      </button>
+    );
+  } else if (inApp && !errorText) {
+    primary = (
+      <button type="button" className="action-btn primary flex-1" onClick={startDownload}>
+        {t('update.update_now')}
+      </button>
+    );
+  } else {
+    primary = (
+      <a
+        href={RELEASES_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="action-btn primary flex-1 text-center no-underline inline-flex items-center justify-center gap-1.5"
+        onClick={(e) => openExternalOrDefault(RELEASES_URL, e)}
+      >
+        {t('update.download')}
+      </a>
+    );
+  }
 
   return (
     <Modal
@@ -156,16 +233,8 @@ export default function UpdateChecker() {
       }
       actions={
         <>
-          <a
-            href={RELEASES_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="action-btn primary flex-1 text-center no-underline inline-flex items-center justify-center gap-1.5"
-            onClick={(e) => openExternalOrDefault(RELEASES_URL, e)}
-          >
-            {t('update.download')}
-          </a>
-          <button type="button" className="action-btn" onClick={dismiss}>
+          {primary}
+          <button type="button" className="action-btn" onClick={dismiss} disabled={inProgress}>
             {t('update.later')}
           </button>
         </>
@@ -190,8 +259,13 @@ export default function UpdateChecker() {
         </div>
       </div>
 
+      {errorText && (
+        <p role="alert" className="text-xs text-[var(--color-danger-text)] mb-2 leading-relaxed break-words">
+          {t('update.failed', { msg: errorText })}
+        </p>
+      )}
       <p className="text-xs text-[var(--color-text-1)] opacity-75 mb-4 leading-relaxed">
-        {t('update.go_to_github')}
+        {inApp && !errorText ? t('update.in_app_hint') : t('update.go_to_github')}
       </p>
     </Modal>
   );

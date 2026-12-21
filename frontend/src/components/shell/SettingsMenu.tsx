@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   RotateCcw, FileText, MapPin, Timer, Languages, Layers, Info,
-  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi,
+  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi, Cpu,
 } from 'lucide-react'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
@@ -27,6 +27,7 @@ import KebabMenu, { type KebabMenuItem } from '../ui/KebabMenu'
 import { AVATAR_PRESETS } from '../../lib/avatars'
 import pkg from '../../../package.json'
 import { FOCUSABLE_SELECTOR } from '../../hooks/useFocusTrap'
+import { desktopBridge, type RenderModeInfo } from '../../lib/desktopBridge'
 
 const APP_VERSION = pkg.version
 
@@ -107,6 +108,35 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
       // Surface the rollback so the toggle doesn't just silently snap back.
       showToast(t('settings.wifi_keepalive_failed'))
     })
+  }
+
+  // Hardware acceleration (desktop app only). Saved by the main process and
+  // applied on the next launch, so the row offers a restart once the saved
+  // mode differs from the running one.
+  const [renderMode, setRenderModeState] = useState<RenderModeInfo | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const bridge = desktopBridge()
+    if (!bridge?.getRenderMode || !bridge.setRenderMode) return
+    let aborted = false
+    bridge.getRenderMode()
+      .then((r) => { if (!aborted) setRenderModeState(r) })
+      .catch((e) => devWarn('[settings] getRenderMode failed', e))
+    return () => { aborted = true }
+  }, [open])
+  const handleToggleHardware = (on: boolean) => {
+    const bridge = desktopBridge()
+    if (!renderMode || !bridge?.setRenderMode) return
+    const mode = on ? 'hardware' : 'software'
+    const prev = renderMode
+    setRenderModeState({ ...renderMode, saved: mode, auto: false })
+    bridge.setRenderMode(mode)
+      .then((r) => { if (!r.ok) throw new Error('save failed') })
+      .catch((e) => {
+        devWarn('[settings] setRenderMode failed', e)
+        setRenderModeState(prev)
+        showToast(t('settings.hw_accel_failed'))
+      })
   }
 
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -257,6 +287,41 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 />
               }
             />
+
+            {renderMode && (
+              <SettingsRow
+                icon={<Cpu className="w-[14px] h-[14px]" />}
+                label={
+                  <span className="flex flex-col">
+                    <span>{t('settings.hw_accel')}</span>
+                    {renderMode.auto && (
+                      <span className="text-[10.5px] text-[var(--color-amber-text)] whitespace-normal">
+                        {t('settings.hw_accel_auto_off')}
+                      </span>
+                    )}
+                  </span>
+                }
+                title={t('settings.hw_accel_hint')}
+                trailing={
+                  <div className="flex items-center gap-2">
+                    {renderMode.saved !== renderMode.current && (
+                      <button
+                        type="button"
+                        className="text-[10.5px] font-semibold text-[var(--color-accent)] hover:underline"
+                        onClick={() => { desktopBridge()?.relaunch?.().catch(() => { /* quitting */ }) }}
+                      >
+                        {t('settings.restart_now')}
+                      </button>
+                    )}
+                    <Toggle
+                      checked={renderMode.saved === 'hardware'}
+                      onChange={handleToggleHardware}
+                      ariaLabel={t('settings.hw_accel')}
+                    />
+                  </div>
+                }
+              />
+            )}
 
             <ChoiceRow
               icon={<Languages className="w-[14px] h-[14px]" />}
