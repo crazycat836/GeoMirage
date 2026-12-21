@@ -258,6 +258,7 @@ export const STRINGS = {
   'err.cooldown_active': { zh: '冷卻中,請等待後再跳點', en: 'Cooldown active, wait before teleporting' },
   'err.cooldown_toggle_failed': { zh: '冷卻設定切換失敗,已還原', en: 'Could not change cooldown setting; reverted' },
   'err.teleport_failed': { zh: '跳點失敗', en: 'Teleport failed' },
+  'err.port_in_use': { zh: '連接埠已被其他程式占用', en: 'The port is already in use by another program' },
   // Codes returned by the backend's HTTPException flow that the frontend
   // surfaces as toasts via services/api.ts/formatError.
   'err.repair_needs_usb': { zh: '重新配對需要 USB, 請先用線連接 iPhone', en: 'Re-pair needs USB, please connect the iPhone first' },
@@ -360,6 +361,19 @@ export const STRINGS = {
   'panel.waypoint_start': { zh: '起點', en: 'Start' },
   // Gold Ditto (拉金盆) — Pikmin Bloom game-assist one-shot action.
   // Settings menu row + dialog body.
+  'phone.title': { zh: '手機操控', en: 'Phone control' },
+  'phone.help': { zh: '開啟後，連同一個 Wi-Fi 的手機可以用瀏覽器打開下方網址，輸入 PIN 後用手機瞬移、走路、暫停或還原位置。GeoMirage 每次重新啟動都會自動關閉這個功能。', en: 'When on, a phone on the same Wi-Fi can open the address below in its browser, enter the PIN, then teleport, walk, pause or restore the location. It turns off every time GeoMirage restarts.' },
+  'phone.enable': { zh: '開啟手機操控', en: 'Turn on phone control' },
+  'phone.open_on_phone': { zh: '在手機瀏覽器打開', en: 'Open on the phone' },
+  'phone.no_lan': { zh: '找不到這台電腦的區域網路 IP，請確認電腦有連上 Wi-Fi 或有線網路。', en: 'No local network address found. Check that this computer is on Wi-Fi or Ethernet.' },
+  'phone.copy': { zh: '複製網址', en: 'Copy address' },
+  'phone.copied': { zh: '已複製網址', en: 'Address copied' },
+  'phone.rotate': { zh: '換一組 PIN', en: 'New PIN' },
+  'phone.rotate_hint': { zh: '換 PIN 後，已配對的手機都要重新輸入。', en: 'Every paired phone has to enter the new PIN.' },
+  'phone.not_seen': { zh: '還沒有手機打開過這個網址。', en: 'No phone has opened the address yet.' },
+  'phone.seen': { zh: '{n} 秒前有手機打開網址。', en: 'A phone opened the address {n} s ago.' },
+  'phone.firewall_note': { zh: '手機打不開時，請確認手機沒有連到訪客網路，並在 macOS「系統設定 > 網路 > 防火牆」允許 GeoMirage 接受連線。', en: 'If the phone cannot open it, make sure it is not on a guest network, and allow incoming connections for GeoMirage in macOS System Settings > Network > Firewall.' },
+  'phone.failed': { zh: '手機操控設定失敗：{msg}', en: 'Phone control failed: {msg}' },
   'settings.gold_ditto': { zh: '拉金盆', en: 'Gold Ditto' },
   'settings.gold_ditto_title': { zh: '拉金盆設定', en: 'Gold Ditto' },
   'settings.gold_ditto_help': { zh: '操作流程:手動飛到金盆點開花苞,等看到「在特殊花朵上往下滑動就能獲得獎勵」提示後,按下「拉金盆」即可。下方座標為你的真實位置 (A),只需設定一次。', en: 'Workflow: manually fly to a gold flower spot, open the bud in-game, wait for the "swipe down" prompt, then press Pull. The coordinate below is your real-world position (A); set it once.' },

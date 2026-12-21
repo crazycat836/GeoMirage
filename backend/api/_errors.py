@@ -77,6 +77,7 @@ class ErrorCode(StrEnum):
     NO_ACTIVE_ROUTE = "no_active_route"
     ROUTE_UNAVAILABLE = "route_unavailable"
     TELEPORT_FAILED = "teleport_failed"
+    PORT_IN_USE = "port_in_use"
     JOYSTICK_START_FAILED = "joystick_start_failed"
     COOLDOWN_ACTIVE = "cooldown_active"
 

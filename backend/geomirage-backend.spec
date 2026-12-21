@@ -72,7 +72,9 @@ a = Analysis(
     binaries=[*pmd_binaries, *pytun_binaries, *pytcp_binaries, *ddi_binaries,
               *pyimg4_binaries, *compress_binaries],
     datas=[*pmd_datas, *pytun_datas, *pytcp_datas, *ddi_datas,
-           *pyimg4_datas, *compress_datas, *dist_metadata],
+           *pyimg4_datas, *compress_datas, *dist_metadata,
+           # Phone-control page, read by api/phone/page.py at import.
+           ('api/phone/page.html', 'api/phone')],
     hiddenimports=hidden,
     hookspath=[],
     hooksconfig={},

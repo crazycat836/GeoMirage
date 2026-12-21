@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   RotateCcw, FileText, MapPin, Timer, Languages, Layers, Info,
-  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi,
+  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi, Smartphone,
 } from 'lucide-react'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
@@ -20,6 +20,7 @@ import { useI18n, useT, type Lang } from '../../i18n'
 import AvatarPicker from './AvatarPicker'
 import SetInitialPositionDialog from './SetInitialPositionDialog'
 import GoldDittoDialog from './GoldDittoDialog'
+import PhoneControlDialog from './PhoneControlDialog'
 import GooglePlacesKeyRow from './GooglePlacesKeyRow'
 import SectionHeader from '../ui/SectionHeader'
 import Toggle from '../ui/Toggle'
@@ -77,6 +78,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
 
   const [initialOpen, setInitialOpen] = useState(false)
   const [goldDittoOpen, setGoldDittoOpen] = useState(false)
+  const [phoneOpen, setPhoneOpen] = useState(false)
 
   // Address-search provider selection, persisted to localStorage and read
   // by `services/api.ts::searchAddress`. The Google API-key row is only
@@ -315,6 +317,13 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
               trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
             />
 
+            <SettingsRow
+              icon={<Smartphone className="w-[14px] h-[14px]" />}
+              label={t('phone.title')}
+              onClick={() => { setPhoneOpen(true); onClose() }}
+              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
+            />
+
             {/* Map Pin Avatar — previously lived in the top-left status pair.
                 Moved here so configuration sits where users look for it,
                 and the status pair can stay focused on passive status.
@@ -383,6 +392,11 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
       <GoldDittoDialog
         open={goldDittoOpen}
         onClose={() => setGoldDittoOpen(false)}
+      />
+
+      <PhoneControlDialog
+        open={phoneOpen}
+        onClose={() => setPhoneOpen(false)}
       />
     </>
   )
