@@ -17,10 +17,14 @@ vi.mock('../../i18n', () => ({
 }))
 vi.mock('../../services/api', () => ({
   wifiTunnelDiscover: vi.fn(),
+  wifiNetwork: vi.fn(() => Promise.resolve({ ip: null, network: null })),
+  wifiDiagnose: vi.fn(),
 }))
 vi.mock('../../lib/local-storage', () => ({
   readLS: () => '',
   writeLS: vi.fn(),
+  readJSON: (_key: string, fallback: unknown) => fallback,
+  writeJSON: vi.fn(),
 }))
 
 afterEach(() => {
