@@ -1,0 +1,152 @@
+/* Gold Ditto tutorial illustrations (GoldDittoTutorial.tsx).
+   Each step's SVG loops one short animation. `both` fill keeps the end
+   frame when reduced motion collapses the animation to a single tick. */
+
+.gdt-stage {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 40%, var(--color-surface-2), var(--color-surface-0));
+  border: 1px solid var(--color-border-subtle);
+  overflow: hidden;
+}
+.gdt-stage svg { width: 100%; height: 100%; display: block; }
+/* Only the animated parts: the rest use SVG transform attributes, which
+   a CSS transform-origin would shift. */
+.gdt-pin-drop, .gdt-glow, .gdt-flower-in, .gdt-knob-off, .gdt-knob-on, .gdt-tap,
+.gdt-cursor, .gdt-press, .gdt-ripple, .gdt-pin-fade, .gdt-card-away, .gdt-reopen,
+.gdt-swipe, .gdt-spin, .gdt-card-in, .gdt-pop, .gdt-pull, .gdt-reward {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Illustration palette: a stylised game map and iPhone screens, local to
+   these drawings, so they live here rather than in tokens.css. */
+.gdt-stage {
+  --gdt-screen: #1d2433;
+  --gdt-map: #24324a;
+  --gdt-road: #33476a;
+  --gdt-row: #252d3d;
+  --gdt-dark: #141925;
+  --gdt-home: #2a3550;
+  --gdt-app: #3c4a6b;
+  --gdt-gold: #f5c542;
+  --gdt-dot-a: #e05d8b;
+  --gdt-dot-b: #9b6cf0;
+  --gdt-dot-c: #c49a5a;
+}
+
+.gdt-phone { fill: var(--color-surface-1); stroke: var(--color-border-strong); stroke-width: 2; }
+.gdt-screen { fill: var(--gdt-screen); }
+.gdt-map { fill: var(--gdt-map); }
+.gdt-road { stroke: var(--gdt-road); stroke-width: 3; }
+.gdt-bar { fill: var(--color-border-strong); }
+.gdt-accent { fill: var(--color-accent); }
+.gdt-gold { fill: var(--gdt-gold); }
+.gdt-white { fill: var(--color-text-1); }
+.gdt-line-white { fill: none; stroke: var(--color-text-1); }
+.gdt-cursor-shape { fill: var(--color-text-1); stroke: var(--color-surface-0); }
+.gdt-row { fill: var(--gdt-row); }
+.gdt-bg-dark { fill: var(--gdt-dark); }
+.gdt-home { fill: var(--gdt-home); }
+.gdt-app-icon { fill: var(--gdt-app); }
+.gdt-ok { fill: var(--color-success); }
+.gdt-dot-a { fill: var(--gdt-dot-a); }
+.gdt-dot-b { fill: var(--gdt-dot-b); }
+.gdt-dot-c { fill: var(--gdt-dot-c); }
+.gdt-ring { fill: none; stroke: var(--color-accent); stroke-width: 2; }
+.gdt-danger { fill: var(--color-danger); }
+
+/* 1. Teleport: the pin drops in, then the big flower glows. */
+.gdt-pin-drop { animation: gdt-pin-drop 2.8s ease-out infinite both; }
+@keyframes gdt-pin-drop {
+  0% { transform: translate(-46px, -40px) scale(.6); opacity: 0; }
+  30% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+.gdt-glow { animation: gdt-glow 2.8s ease-in-out infinite both; }
+@keyframes gdt-glow {
+  0%, 35% { transform: scale(.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: .55; }
+  100% { transform: scale(1); opacity: .35; }
+}
+.gdt-flower-in { animation: gdt-flower-in 2.8s ease-out infinite both; }
+@keyframes gdt-flower-in {
+  0%, 35% { transform: scale(0); }
+  55% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* 2 / 5. Location Services toggle. */
+.gdt-track-off { animation: gdt-track-off 2.6s ease-in-out infinite both; }
+.gdt-knob-off { animation: gdt-knob-off 2.6s ease-in-out infinite both; }
+.gdt-track-on { animation: gdt-track-on 2.6s ease-in-out infinite both; }
+.gdt-knob-on { animation: gdt-knob-on 2.6s ease-in-out infinite both; }
+@keyframes gdt-track-off { 0%, 40% { fill: var(--color-success); } 60%, 100% { fill: var(--color-border-strong); } }
+@keyframes gdt-knob-off { 0%, 40% { transform: translateX(0); } 60%, 100% { transform: translateX(-14px); } }
+@keyframes gdt-track-on { 0%, 40% { fill: var(--color-border-strong); } 60%, 100% { fill: var(--color-success); } }
+@keyframes gdt-knob-on { 0%, 40% { transform: translateX(-14px); } 60%, 100% { transform: translateX(0); } }
+.gdt-tap { animation: gdt-tap 2.6s ease-in-out infinite both; }
+@keyframes gdt-tap {
+  0%, 25% { transform: translate(18px, 22px); opacity: 0; }
+  40% { transform: translate(0, 0) scale(1); opacity: .9; }
+  48% { transform: translate(0, 0) scale(.8); opacity: .9; }
+  70%, 100% { transform: translate(0, 0) scale(1); opacity: 0; }
+}
+
+/* 3. Press "Stop simulated location" on the computer. */
+.gdt-cursor { animation: gdt-cursor 2.8s ease-in-out infinite both; }
+@keyframes gdt-cursor {
+  0% { transform: translate(40px, 34px); }
+  40%, 100% { transform: translate(0, 0); }
+}
+.gdt-press { animation: gdt-press 2.8s ease-in-out infinite both; }
+@keyframes gdt-press { 0%, 42% { transform: scale(1); } 48% { transform: scale(.92); } 56%, 100% { transform: scale(1); } }
+.gdt-ripple { animation: gdt-ripple 2.8s ease-out infinite both; }
+@keyframes gdt-ripple { 0%, 44% { transform: scale(.5); opacity: 0; } 50% { opacity: .8; } 80%, 100% { transform: scale(1.8); opacity: 0; } }
+.gdt-pin-fade { animation: gdt-pin-fade 2.8s ease-in-out infinite both; }
+@keyframes gdt-pin-fade { 0%, 50% { opacity: 1; transform: scale(1); } 75%, 100% { opacity: 0; transform: scale(.4); } }
+
+/* 4. Swipe the game away, reopen it on an empty map. */
+.gdt-card-away { animation: gdt-card-away 3.4s ease-in-out infinite both; }
+@keyframes gdt-card-away {
+  0%, 15% { transform: translateY(0) scale(1); opacity: 1; }
+  25% { transform: translateY(0) scale(.82); opacity: 1; }
+  45%, 100% { transform: translateY(-120px) scale(.82); opacity: 0; }
+}
+.gdt-reopen { animation: gdt-reopen 3.4s ease-out infinite both; }
+@keyframes gdt-reopen { 0%, 55% { transform: scale(.3); opacity: 0; } 70%, 100% { transform: scale(1); opacity: 1; } }
+.gdt-swipe { animation: gdt-swipe 3.4s ease-in-out infinite both; }
+@keyframes gdt-swipe {
+  0%, 18% { transform: translateY(0); opacity: 0; }
+  22% { opacity: .9; }
+  42% { transform: translateY(-70px); opacity: .9; }
+  48%, 100% { transform: translateY(-70px); opacity: 0; }
+}
+.gdt-spin { animation: gdt-spin 1s linear infinite; }
+@keyframes gdt-spin { to { transform: rotate(360deg); } }
+
+/* 6. Switch straight back to the game. */
+.gdt-card-in { animation: gdt-card-in 2.6s ease-out infinite both; }
+@keyframes gdt-card-in {
+  0%, 20% { transform: translateX(90px) scale(.82); opacity: 0; }
+  50% { transform: translateX(0) scale(.82); opacity: 1; }
+  70%, 100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+/* 7. The flower pops up; swipe down on it. */
+.gdt-pop { animation: gdt-pop 3s ease-out infinite both; }
+@keyframes gdt-pop { 0%, 10% { transform: scale(0); } 30% { transform: scale(1.2); } 40%, 100% { transform: scale(1); } }
+.gdt-pull { animation: gdt-pull 3s ease-in-out infinite both; }
+@keyframes gdt-pull {
+  0%, 40% { transform: translateY(0); opacity: 0; }
+  48% { opacity: .9; }
+  80% { transform: translateY(48px); opacity: .9; }
+  90%, 100% { transform: translateY(48px); opacity: 0; }
+}
+.gdt-reward { animation: gdt-reward 3s ease-out infinite both; }
+@keyframes gdt-reward { 0%, 80% { transform: scale(0); opacity: 0; } 90%, 100% { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gdt-spin { animation: none; }
+}
