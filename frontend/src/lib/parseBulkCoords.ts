@@ -18,6 +18,8 @@
  *   25.033；121.565                       — fullwidth semicolon
  */
 
+import { DEFAULT_COORD_FORMAT, fromInputPair, type CoordFormat } from './coordFormat'
+
 export interface ParsedCoord {
   lat: number
   lng: number
@@ -61,7 +63,11 @@ function preprocessLine(raw: string): string {
   return t.trim()
 }
 
-export function parseBulkCoords(input: string): ParseResult {
+/**
+ * ``fmt`` is the user's coordinate format (axis order + datum). Omitted,
+ * lines are read as WGS84 "lat, lng". Parsed results are always WGS84.
+ */
+export function parseBulkCoords(input: string, fmt?: CoordFormat): ParseResult {
   const ok: ParsedCoord[] = []
   const errors: ParseError[] = []
 
@@ -82,16 +88,18 @@ export function parseBulkCoords(input: string): ParseResult {
       continue
     }
 
-    const lat = parseFloat(tokens[0])
-    const lng = parseFloat(tokens[1])
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    const first = parseFloat(tokens[0])
+    const second = parseFloat(tokens[1])
+    if (!Number.isFinite(first) || !Number.isFinite(second)) {
       errors.push({ line: idx + 1, raw: original, reason: 'format' })
       continue
     }
-    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    const wgs = fromInputPair(first, second, fmt ?? DEFAULT_COORD_FORMAT)
+    if (!wgs) {
       errors.push({ line: idx + 1, raw: original, reason: 'range' })
       continue
     }
+    const { lat, lng } = wgs
 
     const name = tokens.slice(2).join(' ').trim()
     ok.push(name ? { lat, lng, name } : { lat, lng })

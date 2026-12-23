@@ -260,3 +260,79 @@ def test_nominatim_search_parses_list_payload():
     assert out[0].lng == 121.5645
     assert out[0].country_code == "tw"
     assert out[0].place_name == "Taipei 101"
+
+
+# ── ArcGIS ───────────────────────────────────────────────────────────
+
+def _arcgis_client(payload):
+    resp = MagicMock()
+    resp.json.return_value = payload
+    resp.raise_for_status.return_value = None
+    client = MagicMock()
+    client.get = AsyncMock(return_value=resp)
+    return client
+
+
+def test_arcgis_search_parses_candidates():
+    from services import geocoding_arcgis
+
+    payload = {
+        "candidates": [
+            {
+                "address": "台北101",
+                "location": {"x": 121.5644923, "y": 25.0345359},
+                "score": 100,
+                "attributes": {
+                    "LongLabel": "台北市信義區信義路五段7號台北101, 110615",
+                    "ShortLabel": "台北101",
+                    "Type": "Building",
+                    "Country": "TWN",
+                    "CntryName": "台灣",
+                },
+            },
+            {"address": "broken", "attributes": {}},  # no location — skipped
+        ]
+    }
+    client = _arcgis_client(payload)
+    with patch.object(geocoding_arcgis, "_get_client", AsyncMock(return_value=client)), \
+         patch.object(geocoding_arcgis, "_rate_limit", AsyncMock()):
+        results = asyncio.run(geocoding_arcgis.search("台北101", lang="zh-Hant,zh-TW,zh,en"))
+
+    assert results is not None and len(results) == 1
+    r = results[0]
+    assert (r.lat, r.lng) == (25.0345359, 121.5644923)
+    assert r.place_name == "台北101"
+    assert r.country_code == "tw"
+    assert client.get.call_args.kwargs["params"]["langCode"] == "zh-TW"
+
+
+def test_arcgis_error_body_returns_none():
+    from services import geocoding_arcgis
+
+    client = _arcgis_client({"error": {"code": 498, "message": "Invalid token"}})
+    with patch.object(geocoding_arcgis, "_get_client", AsyncMock(return_value=client)), \
+         patch.object(geocoding_arcgis, "_rate_limit", AsyncMock()):
+        assert asyncio.run(geocoding_arcgis.search("x")) is None
+
+
+def test_dispatch_arcgis_falls_back_to_photon_on_failure():
+    from services import geocoding
+    from services.geocoding import GeocodingService
+
+    photon = AsyncMock(return_value=["photon"])
+    with patch.object(geocoding.geocoding_arcgis, "search", AsyncMock(return_value=None)), \
+         patch.object(geocoding.geocoding_photon, "search", photon):
+        out = asyncio.run(GeocodingService().search("x", provider="arcgis"))
+    assert out == ["photon"]
+
+
+def test_dispatch_arcgis_keeps_empty_result():
+    from services import geocoding
+    from services.geocoding import GeocodingService
+
+    photon = AsyncMock(return_value=["photon"])
+    with patch.object(geocoding.geocoding_arcgis, "search", AsyncMock(return_value=[])), \
+         patch.object(geocoding.geocoding_photon, "search", photon):
+        out = asyncio.run(GeocodingService().search("x", provider="arcgis"))
+    assert out == []
+    photon.assert_not_called()

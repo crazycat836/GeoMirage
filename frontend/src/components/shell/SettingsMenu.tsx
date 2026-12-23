@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   RotateCcw, FileText, MapPin, Timer, Languages, Layers, Info,
-  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi,
+  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi, Crosshair, ArrowLeftRight,
 } from 'lucide-react'
+import { setCoordFormat, useCoordFormat, type CoordSystem, type CoordOrder } from '../../lib/coordFormat'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
 import { getWifiKeepalive, setWifiKeepalive } from '../../services/api'
@@ -26,30 +27,32 @@ import Toggle from '../ui/Toggle'
 import KebabMenu, { type KebabMenuItem } from '../ui/KebabMenu'
 import { AVATAR_PRESETS } from '../../lib/avatars'
 import pkg from '../../../package.json'
+import { DEFAULT_SEARCH_PROVIDER } from '../../services/geocodeApi'
 import { FOCUSABLE_SELECTOR } from '../../hooks/useFocusTrap'
 
 const APP_VERSION = pkg.version
 
 const LAYER_OPTIONS = [
   { key: 'osm', label: 'OSM' },
-  { key: 'carto', label: 'Carto' },
-  { key: 'esri', label: 'ESRI' },
+  { key: 'esri_street', label: 'ESRI Street' },
+  { key: 'esri_topo', label: 'ESRI Topo' },
+  { key: 'opentopo', label: 'OpenTopoMap' },
+  { key: 'esri', label: 'ESRI Imagery' },
 ] as const
 
 // Address-search providers. Brand names render verbatim (no translation).
-// 'photon' is the default keyless backend; 'google' additionally needs the
+// 'arcgis' is the default keyless backend (Chinese POIs); 'google' additionally needs the
 // API key from GooglePlacesKeyRow.
 const SEARCH_PROVIDERS = [
+  { key: 'arcgis', label: 'ArcGIS' },
   { key: 'nominatim', label: 'Nominatim' },
   { key: 'photon', label: 'Photon' },
   { key: 'google', label: 'Google' },
 ] as const
 
-const DEFAULT_SEARCH_PROVIDER = 'photon'
-
 function readSearchProvider(): string {
   const v = readLS(STORAGE_KEYS.searchProvider)
-  if (v === 'nominatim' || v === 'photon' || v === 'google') return v
+  if (v === 'arcgis' || v === 'nominatim' || v === 'photon' || v === 'google') return v
   return DEFAULT_SEARCH_PROVIDER
 }
 
@@ -74,6 +77,17 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
   const { tunnelDegradedUdids } = useSimOverview()
   const { cooldown, cooldownEnabled, handleToggleCooldown } = useSimSettings()
   const device = useDeviceContext()
+
+  const coordFmt = useCoordFormat()
+  const COORD_SYSTEMS: ReadonlyArray<{ key: CoordSystem; label: string }> = [
+    { key: 'wgs84', label: 'WGS84' },
+    { key: 'gcj02', label: t('settings.coord_gcj02') },
+    { key: 'bd09', label: t('settings.coord_bd09') },
+  ]
+  const COORD_ORDERS: ReadonlyArray<{ key: CoordOrder; label: string }> = [
+    { key: 'latlng', label: t('settings.coord_order_latlng') },
+    { key: 'lnglat', label: t('settings.coord_order_lnglat') },
+  ]
 
   const [initialOpen, setInitialOpen] = useState(false)
   const [goldDittoOpen, setGoldDittoOpen] = useState(false)
@@ -295,6 +309,30 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
 
             {/* Google key field only matters when Google is selected. */}
             {searchProvider === 'google' && <GooglePlacesKeyRow />}
+
+            <ChoiceRow
+              icon={<Crosshair className="w-[14px] h-[14px]" />}
+              label={t('settings.coord_system')}
+              value={COORD_SYSTEMS.find((o) => o.key === coordFmt.system)?.label ?? coordFmt.system}
+              ariaLabel={t('settings.coord_system')}
+              items={COORD_SYSTEMS.map(({ key, label }) => ({
+                id: key,
+                label,
+                onSelect: () => setCoordFormat({ ...coordFmt, system: key }),
+              }))}
+            />
+
+            <ChoiceRow
+              icon={<ArrowLeftRight className="w-[14px] h-[14px]" />}
+              label={t('settings.coord_order')}
+              value={COORD_ORDERS.find((o) => o.key === coordFmt.order)?.label ?? coordFmt.order}
+              ariaLabel={t('settings.coord_order')}
+              items={COORD_ORDERS.map(({ key, label }) => ({
+                id: key,
+                label,
+                onSelect: () => setCoordFormat({ ...coordFmt, order: key }),
+              }))}
+            />
 
             <SettingsRow
               icon={<Sun className="w-[14px] h-[14px]" />}
