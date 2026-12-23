@@ -8,6 +8,7 @@ import { I18nProvider } from '../../../i18n'
 import { STRINGS } from '../../../i18n/strings'
 
 const setLoopLapCount = vi.fn()
+const handleStart = vi.fn(() => new Promise<void>(() => {}))
 const simState = {
   mode: SimMode.Loop as SimMode,
   loopLapCount: 3 as number | null,
@@ -19,7 +20,7 @@ const simState = {
 
 vi.mock('../../../contexts/SimContext', () => ({
   useSimState: () => simState,
-  useSimActions: () => ({ setLoopLapCount: (v: number | null) => setLoopLapCount(v), joystickInput: vi.fn(), setPauseMultiStop: vi.fn() }),
+  useSimActions: () => ({ setLoopLapCount: (v: number | null) => setLoopLapCount(v), joystickInput: vi.fn(), handleStart, setPauseMultiStop: vi.fn() }),
 }))
 vi.mock('../../../contexts/SimDerivedContext', () => ({
   useSimDerived: () => ({ currentPos: null, destPos: null }),
@@ -36,11 +37,16 @@ vi.mock('../../../contexts/SimSettingsContext', () => ({
   }),
 }))
 
+vi.mock('../../../contexts/ConnectionHealthContext', () => ({
+  useConnectionHealth: () => ({ canOperate: true }),
+}))
+
 vi.mock('./ActionGroup', () => ({ default: () => null }))
 
 afterEach(() => {
   cleanup()
   setLoopLapCount.mockClear()
+  handleStart.mockClear()
   simState.loopLapCount = 3
   simState.waypoints = []
 })
@@ -79,6 +85,16 @@ describe('dock controls are named', () => {
   it('Joystick sensitivity stepper buttons are named', () => {
     renderMode(SimMode.Joystick, <JoystickPanel />)
     expect(screen.getByRole('button', { name: `${label('dock.sensitivity')} +` })).toBeTruthy()
+  })
+})
+
+describe('Joystick', () => {
+  it('starts on the first push and only once while the request is pending', () => {
+    renderMode(SimMode.Joystick, <JoystickPanel />)
+    expect(handleStart).not.toHaveBeenCalled()
+    fireEvent.keyDown(document.body, { key: 'w' })
+    fireEvent.keyDown(document.body, { key: 'd' })
+    expect(handleStart).toHaveBeenCalledOnce()
   })
 })
 

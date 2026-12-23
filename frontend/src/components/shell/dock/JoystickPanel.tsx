@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useSimActions, useSimState } from '../../../contexts/SimContext'
 import {
   useSimSettings,
@@ -6,6 +6,8 @@ import {
   JOYSTICK_SENSITIVITY_MIN,
   JOYSTICK_SENSITIVITY_MAX,
 } from '../../../contexts/SimSettingsContext'
+import { useSimDerived } from '../../../contexts/SimDerivedContext'
+import { useConnectionHealth } from '../../../contexts/ConnectionHealthContext'
 import { useT } from '../../../i18n'
 import { resolveEffectiveKmh } from '../../../lib/sim-derive'
 import JoystickPad, { compassLabelKey } from '../../JoystickPad'
@@ -23,7 +25,15 @@ const KMH_PER_MPS = 3.6
 // this panel, never the sim context or the app shell above it.
 export default function JoystickPanel() {
   const t = useT()
-  const { joystickInput } = useSimActions()
+  const { joystickInput, handleStart } = useSimActions()
+  const { isRunning } = useSimDerived()
+  const { canOperate } = useConnectionHealth()
+  // First push on the pad starts joystick mode, so there is no separate
+  // Start to press. The ref keeps a drag from firing Start more than once
+  // while the request is in flight.
+  const startingRef = useRef(false)
+  const idleRef = useRef(true)
+  idleRef.current = !isRunning && canOperate
   const sim = useSimState()
   const { joystickSensitivity: sensitivity, setJoystickSensitivity } = useSimSettings()
   const [input, setInput] = useState({ direction: 0, intensity: 0 })
@@ -33,8 +43,12 @@ export default function JoystickPanel() {
     // skip re-renders that wouldn't change what's on screen.
     const pct = Math.round(Math.min(1, Math.max(0, intensity)) * 100) / 100
     setInput((prev) => (prev.direction === direction && prev.intensity === pct ? prev : { direction, intensity: pct }))
+    if (intensity > 0 && idleRef.current && !startingRef.current) {
+      startingRef.current = true
+      void Promise.resolve(handleStart()).finally(() => { startingRef.current = false })
+    }
     joystickInput(direction, intensity)
-  }, [joystickInput])
+  }, [joystickInput, handleStart])
   const handleRelease = useCallback(() => handleMove(0, 0), [handleMove])
 
   const moving = input.intensity > 0

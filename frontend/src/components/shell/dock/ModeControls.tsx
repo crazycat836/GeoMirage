@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useSimActions, useSimState } from '../../../contexts/SimContext'
 import { useSimDerived } from '../../../contexts/SimDerivedContext'
 import { useSimSettings } from '../../../contexts/SimSettingsContext'
@@ -185,6 +186,8 @@ function FlowerControls() {
   }, [waypoints, s, currentPos, speedKmh, t])
 
   const set = (patch: Partial<FlowerSettings>) => setFlowerSettings({ ...s, ...patch })
+  // Rounds and the two waits are rarely touched: folded under "More".
+  const [more, setMore] = useState(false)
   const step = (key: 'radiusM' | 'segments' | 'laps', dir: 1 | -1) => {
     const lim = FLOWER_LIMITS[key]
     set({ [key]: Math.min(lim.max, Math.max(lim.min, s[key] + dir * lim.step)) })
@@ -215,6 +218,7 @@ function FlowerControls() {
           onDec={() => step('segments', -1)} onInc={() => step('segments', 1)} />
         <Stepper spread label={t('dock.flower_laps')} value={String(s.laps)}
           onDec={() => step('laps', -1)} onInc={() => step('laps', 1)} />
+        {more && <>
         <Stepper spread label={t('dock.flower_rounds')} value={s.rounds === null ? FOREVER : String(s.rounds)}
           onDec={() => set({ rounds: stepFlowerRounds(s.rounds, -1) })}
           onInc={() => set({ rounds: stepFlowerRounds(s.rounds, 1) })} />
@@ -224,7 +228,17 @@ function FlowerControls() {
         <Stepper spread label={t('dock.flower_wait_after')} value={formatWait(s.waitAfterS)}
           onDec={() => set({ waitAfterS: stepFlowerWait(s.waitAfterS, -1) })}
           onInc={() => set({ waitAfterS: stepFlowerWait(s.waitAfterS, 1) })} />
+        </>}
       </div>
+      <button
+        type="button"
+        onClick={() => setMore((v) => !v)}
+        aria-expanded={more}
+        className="self-start inline-flex items-center gap-1 h-6 text-[12px] text-[var(--color-text-3)] hover:text-[var(--color-text-1)] transition-colors cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+      >
+        {t('generic.more')}
+        <ChevronDown className={['w-3 h-3 transition-transform duration-200', more ? 'rotate-180' : ''].join(' ')} aria-hidden="true" />
+      </button>
     </>
   )
 }

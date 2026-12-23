@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { setCoordFormat, useCoordFormat, type CoordSystem, type CoordOrder } from '../../lib/coordFormat'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
@@ -61,14 +61,13 @@ interface SettingsMenuProps {
   onLayerChange: (key: string) => void
 }
 
-// Settings popover: four groups of one-line rows (Tools / Map and
-// coordinates / General / About). Rows carry no icons; the group title and
-// the label say what they are.
+// Settings popover: the everyday rows first, the rest folded under
+// "Advanced". Rows carry no icons; the label says what they are.
 export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }: SettingsMenuProps) {
   const t = useT()
   const { showToast } = useToastContext()
   const { lang, setLang } = useI18n()
-  const { handleRestore, handleOpenLog } = useSimActions()
+  const { handleOpenLog } = useSimActions()
   // Overview, not useSimState: the degraded set is all this menu needs, and
   // it must not re-render on every position tick.
   const { tunnelDegradedUdids } = useSimOverview()
@@ -89,6 +88,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
   const [initialOpen, setInitialOpen] = useState(false)
   const [goldDittoOpen, setGoldDittoOpen] = useState(false)
   const [phoneOpen, setPhoneOpen] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
 
   // Address-search provider selection, persisted to localStorage and read
   // by `services/api.ts::searchAddress`. The Google API-key row is only
@@ -244,7 +244,9 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
         >
           <h2 className="px-3 text-[16px] font-semibold">{t('settings.title')}</h2>
 
-          <Section label={t('settings.section_tools')}>
+          {/* Everyday rows. Everything set once and left alone sits under
+              "Advanced", folded until asked for. */}
+          <section>
             <SettingsRow
               label={t('settings.gold_ditto')}
               onClick={() => { setGoldDittoOpen(true); onClose() }}
@@ -255,14 +257,6 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
               onClick={() => { setPhoneOpen(true); onClose() }}
               chevron
             />
-            <SettingsRow
-              label={dualDevice ? t('status.restore_all') : t('status.restore')}
-              onClick={() => { handleRestore(); onClose() }}
-              chevron
-            />
-          </Section>
-
-          <Section label={t('settings.section_map')}>
             <ChoiceRow
               label={t('settings.map_layer')}
               value={LAYER_OPTIONS.find((o) => o.key === layerKey)?.label ?? layerKey}
@@ -273,6 +267,60 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 onSelect: () => onLayerChange(key),
               }))}
             />
+            <ChoiceRow
+              label={t('settings.language')}
+              value={lang === 'zh' ? t('lang.zh_native') : t('lang.en_native')}
+              ariaLabel={t('settings.language_aria')}
+              items={[
+                { id: 'zh', label: t('lang.zh_native'), onSelect: () => setLang('zh' as Lang) },
+                { id: 'en', label: t('lang.en_native'), onSelect: () => setLang('en' as Lang) },
+              ]}
+            />
+            <SettingsRow
+              label={
+                <span className="flex flex-col py-1.5">
+                  <span>{t('settings.cooldown_label')}</span>
+                  <span className="text-[11px] text-[var(--color-text-3)] whitespace-normal">
+                    {t('settings.cooldown_desc')}
+                  </span>
+                </span>
+              }
+              disabled={dualDevice}
+              title={dualDevice ? t('status.cooldown_dual_disabled') : t('status.cooldown_tooltip')}
+              trailing={
+                <div className="flex items-center gap-2">
+                  {cooldown > 0 && (
+                    <span className="text-[11px] text-[var(--color-amber-text)] bg-[var(--color-amber-dim)] px-1.5 py-0.5 rounded-full font-mono">
+                      {formatCountdown(cooldown)}
+                    </span>
+                  )}
+                  <Toggle
+                    checked={cooldownEnabled && !dualDevice}
+                    onChange={(v) => { if (!dualDevice) handleToggleCooldown(v) }}
+                    ariaLabel={t('settings.toggle_cooldown_aria')}
+                  />
+                </div>
+              }
+            />
+            <button
+              type="button"
+              onClick={() => setAdvancedOpen((v) => !v)}
+              aria-expanded={advancedOpen}
+              className={`${ROW_CLASS} ${ROW_HOVER}`}
+            >
+              <span className="flex-1 min-w-0 truncate">{t('settings.advanced')}</span>
+              <ChevronDown
+                className={[
+                  'w-3 h-3 shrink-0 text-[var(--color-text-3)] transition-transform duration-200',
+                  advancedOpen ? 'rotate-180' : '',
+                ].join(' ')}
+                aria-hidden="true"
+              />
+            </button>
+          </section>
+
+          {advancedOpen && (
+            <section className="border-t border-[var(--color-border)] pt-3">
             <ChoiceRow
               label={t('settings.search_provider')}
               value={SEARCH_PROVIDERS.find((o) => o.key === searchProvider)?.label ?? searchProvider}
@@ -337,28 +385,6 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
               onClick={() => { setInitialOpen(true); onClose() }}
               chevron
             />
-          </Section>
-
-          <Section label={t('settings.section_general')}>
-            <SettingsRow
-              label={t('settings.cooldown_label')}
-              disabled={dualDevice}
-              title={dualDevice ? t('status.cooldown_dual_disabled') : t('status.cooldown_tooltip')}
-              trailing={
-                <div className="flex items-center gap-2">
-                  {cooldown > 0 && (
-                    <span className="text-[11px] text-[var(--color-amber-text)] bg-[var(--color-amber-dim)] px-1.5 py-0.5 rounded-full font-mono">
-                      {formatCountdown(cooldown)}
-                    </span>
-                  )}
-                  <Toggle
-                    checked={cooldownEnabled && !dualDevice}
-                    onChange={(v) => { if (!dualDevice) handleToggleCooldown(v) }}
-                    ariaLabel={t('settings.toggle_cooldown_aria')}
-                  />
-                </div>
-              }
-            />
             <SettingsRow
               label={t('settings.wifi_keepalive')}
               title={t('settings.wifi_keepalive_hint')}
@@ -403,28 +429,17 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 }
               />
             )}
-            <ChoiceRow
-              label={t('settings.language')}
-              value={lang === 'zh' ? t('lang.zh_native') : t('lang.en_native')}
-              ariaLabel={t('settings.language_aria')}
-              items={[
-                { id: 'zh', label: t('lang.zh_native'), onSelect: () => setLang('zh' as Lang) },
-                { id: 'en', label: t('lang.en_native'), onSelect: () => setLang('en' as Lang) },
-              ]}
-            />
-          </Section>
-
-          <Section label={t('settings.about')}>
             <SettingsRow
               label={t('status.open_log')}
               onClick={() => { handleOpenLog(); onClose() }}
               chevron
             />
-            <SettingsRow
-              label={t('settings.version')}
-              trailing={<span className="font-mono text-[12px] text-[var(--color-text-3)]">{APP_VERSION}</span>}
-            />
-          </Section>
+            </section>
+          )}
+
+          <p className="px-3 font-mono text-[11px] text-[var(--color-text-3)]">
+            {t('settings.version')} {APP_VERSION}
+          </p>
         </div>
       )}
 
@@ -459,15 +474,6 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
 }
 
 // ─── Subcomponents ──────────────────────────────────────────────────
-
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <section className="[&+section]:border-t [&+section]:border-[var(--color-border)] [&+section]:pt-3">
-      <h3 className="px-3 pb-1 text-[12px] font-medium text-[var(--color-text-3)]">{label}</h3>
-      {children}
-    </section>
-  )
-}
 
 const ROW_CLASS = 'flex items-center gap-2 w-full min-h-9 px-3 rounded-md text-left transition-colors'
 const ROW_HOVER = 'hover:bg-[var(--color-surface-hover)] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)]'

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Route, Shuffle, Crosshair, Navigation, Gamepad2, SquareCheckBig, X, Check, ChevronDown, Dices, Wand2 } from 'lucide-react'
+import { Route, Shuffle, Crosshair, Navigation, Gamepad2, SquareCheckBig, X, Check, ChevronDown, Dices, Wand2, Trash2 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useSimActions, useSimState } from '../../contexts/SimContext'
 import { useSimSettings } from '../../contexts/SimSettingsContext'
@@ -7,8 +7,7 @@ import { useBookmarkContext } from '../../contexts/BookmarkContext'
 import { SimMode, isRouteSubMode } from '../../hooks/useSimulation'
 import { useT } from '../../i18n'
 import { MIN_WAYPOINTS_FOR_OPTIMIZE } from '../../lib/constants'
-import { STORAGE_KEYS } from '../../lib/storage-keys'
-import { readLS, writeLS } from '../../lib/local-storage'
+import { setDockCollapsed, useDockCollapsed } from '../../lib/dockCollapsed'
 import DockRouteCard from './dock/DockRouteCard'
 import WaypointList from './dock/WaypointList'
 import JoystickPanel from './dock/JoystickPanel'
@@ -31,38 +30,21 @@ const MODE_ICON: Record<SimMode, LucideIcon> = {
 
 const DOCK_COLLAPSE_MS = 240
 
-// Minimum viewport height below which the dock starts collapsed when the user
-// has no saved preference, so a short window still shows some map.
-const SHORT_VIEWPORT_PX = 720
-
-// Read the persisted collapse preference. With no saved value, default to
-// collapsed on short viewports and expanded otherwise. An explicit user
-// choice ('1' / '0') always wins.
-function readDockCollapsed(): boolean {
-  const v = readLS(STORAGE_KEYS.dockCollapsed)
-  if (v === '1') return true
-  if (v === '0') return false
-  return typeof window !== 'undefined' && window.innerHeight < SHORT_VIEWPORT_PX
-}
-
 export default function BottomDock() {
   const t = useT()
-  const { handleGenerateRandomWaypoints, handleOptimizeWaypoints } = useSimActions()
-  const { mode, waypoints } = useSimState()
+  const { handleGenerateRandomWaypoints, handleOptimizeWaypoints, handleClearWaypoints } = useSimActions()
+  const { mode, waypoints, status } = useSimState()
   const [showRandomConfig, setShowRandomConfig] = useState(false)
-  const [collapsed, setCollapsed] = useState(readDockCollapsed)
+  const collapsed = useDockCollapsed()
 
   useEffect(() => { setShowRandomConfig(false) }, [mode])
 
-  const saveCollapsed = useCallback((next: boolean) => {
-    setCollapsed(next)
-    writeLS(STORAGE_KEYS.dockCollapsed, next ? '1' : '0')
-  }, [])
+  const saveCollapsed = useCallback((next: boolean) => setDockCollapsed(next, true), [])
 
   // Opened from the header too, which stays visible while collapsed.
   const openRandomConfig = useCallback(() => {
     setShowRandomConfig(true)
-    setCollapsed(false)
+    setDockCollapsed(false)
   }, [])
 
   const isRoute = isRouteSubMode(mode)
@@ -101,6 +83,10 @@ export default function BottomDock() {
           <SmallButton Icon={Wand2} onClick={handleOptimizeWaypoints} title={t('chain.optimize_hint')}>
             {t('chain.optimize_order')}
           </SmallButton>
+        )}
+        {/* Waypoints stay across mode switches, so clearing is explicit. */}
+        {isRoute && waypoints.length > 0 && !status.running && (
+          <SmallButton Icon={Trash2} onClick={handleClearWaypoints}>{t('dock.clear_waypoints')}</SmallButton>
         )}
         {isRoute && <RouteSubModeToggle />}
         <button

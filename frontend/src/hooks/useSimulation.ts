@@ -326,7 +326,7 @@ export function useSimulation(subscribe?: WsSubscribe, options?: UseSimulationOp
 
   // Drop the staged destination + rendered route so stale setup doesn't
   // leak across mode switches / route loads. Waypoints are handled by the
-  // caller (setMode clears them, loadRouteWaypoints replaces them).
+  // caller (setMode keeps them, loadRouteWaypoints replaces them).
   const clearStagedRoute = useCallback(() => {
     setDestination(null)
     patchPrimaryRuntime({ routePath: [], progress: 0, eta: null })
@@ -338,15 +338,13 @@ export function useSimulation(subscribe?: WsSubscribe, options?: UseSimulationOp
   const setMode = useCallback((next: SimMode) => {
     _setMode((prev) => {
       if (prev === next) return prev
-      // Switching among the Route sub-modes (Loop / MultiStop / RandomWalk)
-      // keeps the staged waypoints — they share one chain, so flipping
-      // Loop↔MultiStop↔Random must NOT discard the user's hand-placed points.
-      // Any other transition clears the staged destination + route so stale
-      // setup doesn't leak across unrelated modes. (Callers that want to warn
-      // the user about a non-empty discard do so before calling setMode.)
+      // Staged waypoints always survive a mode switch: they stay until the
+      // user clears them (dock header) or restores the device, and the map
+      // only draws them in the Route modes. Leaving or entering the Route
+      // family still clears the staged destination + route so stale setup
+      // doesn't leak across unrelated modes.
       if (isRouteSubMode(prev) && isRouteSubMode(next)) return next
       clearStagedRoute()
-      setWaypoints([])
       return next
     })
   }, [clearStagedRoute])

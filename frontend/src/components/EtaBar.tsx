@@ -5,6 +5,7 @@ import { Stat } from './shell/dock/controls'
 import { formatDistanceM } from '../lib/format'
 import { useSimActions } from '../contexts/SimContext'
 import { useSimDerived } from '../contexts/SimDerivedContext'
+import { useDockCollapsed } from '../lib/dockCollapsed'
 import type { RuntimesMap } from '../hooks/useSimulation'
 
 interface EtaBarProps {
@@ -48,8 +49,8 @@ function formatClock(totalSeconds: number): string {
 
 // Top-centre ETA pill, on screen only while a simulation is running: ETA,
 // a 120×4 progress bar, remaining distance and speed on one line, then
-// pause / resume. The dock has its own Pause, but it folds away; this
-// button is the one that is always reachable.
+// pause / resume. The dock's Pause is the main one, so the button here
+// only shows while the dock is folded and its Pause is out of reach.
 function EtaBar({
   state,
   progress,
@@ -60,6 +61,7 @@ function EtaBar({
   const t = useT()
   const { handlePause, handleResume } = useSimActions()
   const { displaySpeed, isPaused } = useSimDerived()
+  const dockCollapsed = useDockCollapsed()
 
   const activeRuntimes = runtimes
     ? Object.values(runtimes).filter((r) => ACTIVE_STATES.includes(r.state))
@@ -130,7 +132,8 @@ function EtaBar({
         // Centred, but never closer to the left edge than the status card
         // (304px) + a gap + half this pill, so a 900px window shows both.
         'fixed top-[76px] left-[max(50%,600px)] z-[var(--z-eta)]',
-        'h-11 pl-5 pr-1.5 flex items-center gap-4 whitespace-nowrap',
+        'h-11 pl-5 flex items-center gap-4 whitespace-nowrap',
+        dockCollapsed ? 'pr-1.5' : 'pr-5',
         'eta-bar-enter',
       ].join(' ')}
       style={{ transformOrigin: 'top center' }}
@@ -155,7 +158,7 @@ function EtaBar({
       <Stat label={t('panel.speed')} value={`${displaySpeed} km/h`} />
 
       {/* Pause / Resume, 32px circle */}
-      <button
+      {dockCollapsed && <button
         type="button"
         onClick={() => { if (isPaused) handleResume(); else handlePause() }}
         className={[
@@ -170,7 +173,7 @@ function EtaBar({
         {isPaused
           ? <Play className="w-3 h-3" fill="currentColor" />
           : <Pause className="w-3 h-3" fill="currentColor" />}
-      </button>
+      </button>}
     </div>
     </>
   )

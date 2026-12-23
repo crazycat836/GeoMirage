@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Copy, Check, Usb, Wifi, MapPin, MapPinOff } from 'lucide-react'
-import { useSimState } from '../../contexts/SimContext'
+import { useSimActions, useSimState } from '../../contexts/SimContext'
 import { useSimDerived } from '../../contexts/SimDerivedContext'
 import { useDeviceContext } from '../../contexts/DeviceContext'
 import { useConnectionHealth } from '../../contexts/ConnectionHealthContext'
@@ -17,6 +17,7 @@ export default function MiniStatusBar() {
   const t = useT()
   const { lang } = useI18n()
   const { backendPositionSynced } = useSimState()
+  const { handleRestore } = useSimActions()
   const { currentPos, isRunning } = useSimDerived()
   const device = useDeviceContext()
   const health = useConnectionHealth()
@@ -45,6 +46,18 @@ export default function MiniStatusBar() {
           country={country}
           weather={weather}
         />
+      )}
+      {/* Only while a virtual location is actually set on the phone. */}
+      {isSimulating && (isDual || currentPos) && (
+        <button
+          type="button"
+          data-fc="status.restore"
+          onClick={handleRestore}
+          className="glass-pill inline-flex items-center gap-1.5 h-8 px-3 text-[12px] font-medium text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-[var(--color-surface-hover)] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] outline-none"
+        >
+          <MapPinOff className="w-3.5 h-3.5" aria-hidden="true" />
+          {isDual ? t('status.restore_all') : t('status.restore')}
+        </button>
       )}
     </div>
   )

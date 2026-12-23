@@ -11,7 +11,10 @@ vi.mock('../../i18n', () => {
   const t = (k: string) => k
   return { useT: () => t, useI18n: () => ({ lang: 'en' }) }
 })
-vi.mock('../../contexts/SimContext', () => ({ useSimState: () => ({ backendPositionSynced: true }) }))
+vi.mock('../../contexts/SimContext', () => ({
+  useSimState: () => ({ backendPositionSynced: true }),
+  useSimActions: () => ({ handleRestore: vi.fn() }),
+}))
 vi.mock('../../contexts/SimDerivedContext', () => ({ useSimDerived: () => h.derived }))
 vi.mock('../../contexts/DeviceContext', () => ({ useDeviceContext: () => ({ connectedDevices: [] }) }))
 vi.mock('../../contexts/ConnectionHealthContext', () => ({ useConnectionHealth: () => ({ device: 'ok' }) }))
@@ -27,6 +30,7 @@ describe('MiniStatusBar live position', () => {
     render(<MiniStatusBar />)
     expect(screen.getByText('-33.868800, 151.209300')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'status.copy_coord' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'status.restore' })).toBeTruthy()
   })
 
   it('without a position says so and offers nothing to copy', () => {
