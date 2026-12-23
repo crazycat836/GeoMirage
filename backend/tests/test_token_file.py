@@ -21,6 +21,7 @@ import os
 import stat
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -135,9 +136,18 @@ def test_data_dir_symlink_is_refused_as_root(tmp_path: Path, monkeypatch) -> Non
 
 
 def test_data_dir_owned_by_other_user_is_refused_as_root(tmp_path: Path, monkeypatch) -> None:
-    _as_root(monkeypatch, os.getuid() + 1)
+    # Report a fixed non-root owner: under a real root run (CI containers)
+    # tmp_path belongs to uid 0, which the check always accepts.
+    real_lstat = os.lstat
+    mode = real_lstat(tmp_path).st_mode
+    monkeypatch.setattr(
+        os, "lstat",
+        lambda p, *a, **kw: SimpleNamespace(st_mode=mode, st_uid=501)
+        if Path(p) == tmp_path else real_lstat(p, *a, **kw),
+    )
+    _as_root(monkeypatch, 502)
 
-    assert "owned by uid" in main._unsafe_data_dir_reason(tmp_path)
+    assert "owned by uid 501" in main._unsafe_data_dir_reason(tmp_path)
 
 
 def test_data_dir_owned_by_invoker_is_accepted_as_root(tmp_path: Path, monkeypatch) -> None:
