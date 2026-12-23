@@ -226,7 +226,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
     }
   }, [open])
 
-  if (!open && !initialOpen && !goldDittoOpen) return null
+  if (!open && !initialOpen && !goldDittoOpen && !phoneOpen) return null
 
   return (
     <>
