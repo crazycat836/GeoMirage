@@ -42,14 +42,16 @@ describe('loadRouteWaypoints', () => {
     expect(result.current.waypoints).toEqual(next)
   })
 
-  it('staging waypoints before setMode(Loop) loses them to the mode-switch clear (why loadRouteWaypoints exists)', () => {
+  it('a mode switch keeps the staged waypoints, into and out of the Route modes', () => {
     const { result } = renderHook(() => useSimulation())
 
     act(() => {
       result.current.setWaypoints(WPS)
       result.current.setMode(SimMode.Loop)
     })
+    expect(result.current.waypoints).toEqual(WPS)
 
-    expect(result.current.waypoints).toEqual([])
+    act(() => { result.current.setMode(SimMode.Joystick) })
+    expect(result.current.waypoints).toEqual(WPS)
   })
 })

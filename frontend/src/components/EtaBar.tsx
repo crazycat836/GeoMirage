@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useT } from '../i18n'
+import { Stat } from './shell/dock/controls'
 import { formatDistanceM } from '../lib/format'
 import { useSimActions } from '../contexts/SimContext'
 import { useSimDerived } from '../contexts/SimDerivedContext'
+import { useDockCollapsed } from '../lib/dockCollapsed'
 import type { RuntimesMap } from '../hooks/useSimulation'
 
 interface EtaBarProps {
@@ -45,11 +47,10 @@ function formatClock(totalSeconds: number): string {
   return `${pad(h)}:${pad(m)}:${pad(sec)}`
 }
 
-// Top-centre ETA pill — mirrors `.eta` from redesign/Home exactly:
-// glass-pill-strong surface, 160×4 progress bar with accent gradient,
-// stat columns for ETA / Remaining / Speed, vertical separators,
-// and a 32px pause/resume button on the right. Fades in when a
-// simulation is actively running.
+// Top-centre ETA pill, on screen only while a simulation is running: ETA,
+// a 120×4 progress bar, remaining distance and speed on one line, then
+// pause / resume. The dock's Pause is the main one, so the button here
+// only shows while the dock is folded and its Pause is out of reach.
 function EtaBar({
   state,
   progress,
@@ -60,6 +61,7 @@ function EtaBar({
   const t = useT()
   const { handlePause, handleResume } = useSimActions()
   const { displaySpeed, isPaused } = useSimDerived()
+  const dockCollapsed = useDockCollapsed()
 
   const activeRuntimes = runtimes
     ? Object.values(runtimes).filter((r) => ACTIVE_STATES.includes(r.state))
@@ -126,23 +128,20 @@ function EtaBar({
         // connection banners render over the pill instead of being hidden
         // under it. It stays above `--z-bar` (200) so it doesn't flicker
         // behind tiles mid-zoom.
-        // `glass-pill-medium` = 0.82 alpha / blur 20 / shadow-md — the
-        // dense-alpha pill variant from redesign/Home `.eta` spec. Shares
-        // the dock's 0.82 tone for visual consistency but keeps the
-        // lighter blur + shadow appropriate for a pill.
         'glass-pill-medium',
-        'fixed top-[76px] left-1/2 z-[var(--z-eta)]',
-        'pl-5 pr-4 py-2.5 flex items-center gap-[18px]',
+        // Centred, but never closer to the left edge than the status card
+        // (304px) + a gap + half this pill, so a 900px window shows both.
+        'fixed top-[76px] left-[max(50%,600px)] z-[var(--z-eta)]',
+        'h-11 pl-5 flex items-center gap-4 whitespace-nowrap',
+        dockCollapsed ? 'pr-1.5' : 'pr-5',
         'eta-bar-enter',
       ].join(' ')}
       style={{ transformOrigin: 'top center' }}
     >
-      {/* ETA — accent mono value */}
-      <Stat label={t('eta.eta')} value={formatClock(aggEta)} accent />
+      <Stat label={t('eta.eta')} value={formatClock(aggEta)} />
 
-      {/* Progress bar (160×4) with gradient fill + glow */}
       <div
-        className="w-40 h-1 rounded-[2px] bg-white/[0.08] overflow-hidden relative shrink-0"
+        className="w-[120px] h-1 rounded-full bg-[var(--color-border-strong)] overflow-hidden shrink-0"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -150,30 +149,21 @@ function EtaBar({
         aria-label={t('eta.progress_aria')}
       >
         <div
-          className="absolute inset-y-0 left-0 rounded-[2px] transition-[width] duration-500 ease-out"
-          style={{
-            width: `${percent}%`,
-            background: 'linear-gradient(90deg, var(--color-accent) 0%, var(--color-accent-strong) 100%)',
-            boxShadow: 'var(--shadow-glow)',
-          }}
+          className="h-full rounded-full bg-[var(--color-accent-strong)] transition-[width] duration-500 ease-out"
+          style={{ width: `${percent}%` }}
         />
       </div>
 
       <Stat label={t('eta.remaining')} value={formatDistanceM(aggRemaining)} />
-
-      <Sep />
-
       <Stat label={t('panel.speed')} value={`${displaySpeed} km/h`} />
 
-      <Sep />
-
-      {/* Pause / Resume — 32px circle matching design `.eta .pause-btn` */}
-      <button
+      {/* Pause / Resume, 32px circle */}
+      {dockCollapsed && <button
         type="button"
         onClick={() => { if (isPaused) handleResume(); else handlePause() }}
         className={[
           'w-8 h-8 rounded-full grid place-items-center',
-          'text-[var(--color-text-1)] bg-white/[0.05] hover:bg-white/[0.08]',
+          'text-[var(--color-text-1)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]',
           'transition-colors duration-150 cursor-pointer',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]',
         ].join(' ')}
@@ -183,42 +173,9 @@ function EtaBar({
         {isPaused
           ? <Play className="w-3 h-3" fill="currentColor" />
           : <Pause className="w-3 h-3" fill="currentColor" />}
-      </button>
+      </button>}
     </div>
     </>
-  )
-}
-
-interface StatProps {
-  label: string
-  value: string
-  accent?: boolean
-}
-
-function Stat({ label, value, accent }: StatProps) {
-  return (
-    <div className="flex flex-col gap-0.5 text-left">
-      <span className="text-[10px] uppercase tracking-[0.08em] text-[var(--color-text-3)] font-semibold leading-none">
-        {label}
-      </span>
-      <span
-        className={[
-          'font-mono text-[14px] font-medium leading-none tabular-nums',
-          accent ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-1)]',
-        ].join(' ')}
-      >
-        {value}
-      </span>
-    </div>
-  )
-}
-
-function Sep() {
-  return (
-    <span
-      className="w-px h-[26px] bg-[var(--color-border-strong)] shrink-0"
-      aria-hidden="true"
-    />
   )
 }
 

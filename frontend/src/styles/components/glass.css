@@ -29,7 +29,7 @@
   color: var(--color-text-1);
 }
 .glass-pill  { border-radius: var(--radius-full); }
-.glass-panel { border-radius: var(--radius-xl); }
+.glass-panel { border-radius: var(--radius-lg); }
 
 /* Medium weight — same alpha as base (solid already), kept as a named
    recipe for components that historically used the denser variant
@@ -43,178 +43,15 @@
   color: var(--color-text-1);
 }
 .glass-pill-medium  { border-radius: var(--radius-full); }
-.glass-panel-medium { border-radius: var(--radius-xl); }
+.glass-panel-medium { border-radius: var(--radius-lg); }
 
-/* Live position card — the featured real-time virtual GPS display in
-   the status pair. Accent-tinted dark surface with an accent hairline
-   along the top, animated dot + SIM badge in the eyebrow, big mono
-   LAT/LNG rows, and an empty state for "no position set". State
-   toggles are driven by `data-has-pos` / `data-sim` attributes on the
-   card itself so the card stays self-contained (no body-level coupling). */
-.live-pos {
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px 14px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(167, 139, 250, 0.10) 0%, transparent 55%),
-    rgba(19, 20, 22, 0.95);
+/* Bottom dock and mode bar: opaque, no top highlight or glow. */
+.surface-dock {
+  background: var(--color-surface-1);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  box-shadow:
-    var(--shadow-md),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 0 0 1px rgba(167, 139, 250, 0.08);
-  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text-1);
-}
-.live-pos::before {
-  content: '';
-  position: absolute;
-  left: 14px; right: 14px; top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.45), transparent);
-}
-
-.live-pos[data-sim="running"] {
-  box-shadow:
-    var(--shadow-md),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 0 0 1px rgba(52, 211, 153, 0.2);
-}
-.live-pos[data-sim="running"]::before {
-  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.55), transparent);
-}
-
-.live-pos[data-has-pos="false"] {
-  background: rgba(19, 20, 22, 0.92);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-.live-pos[data-has-pos="false"]::before { opacity: 0; }
-
-.lp-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.lp-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-3);
-}
-.lp-eyebrow .dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--color-success-text);
-  animation: lp-dot-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  flex-shrink: 0;
-}
-.live-pos[data-sim="idle"] .lp-eyebrow .dot,
-.live-pos[data-has-pos="false"] .lp-eyebrow .dot {
-  animation: none;
-  background: var(--color-text-3);
-  box-shadow: none;
-}
-@keyframes lp-dot-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
-  70%  { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-}
-
-.lp-sim {
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  background: var(--color-accent-dim);
-  color: var(--color-accent-strong);
-  border: 1px solid var(--color-border-focus);
-  margin-left: auto;
-}
-.live-pos[data-has-pos="false"] .lp-sim { opacity: 0.4; }
-
-.lp-copy {
-  width: 22px; height: 22px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  color: var(--color-text-3);
-  transition: all var(--duration-fast) var(--ease-out-expo);
-}
-.lp-copy:hover {
-  color: var(--color-accent-strong);
-  background: rgba(167, 139, 250, 0.1);
-}
-.lp-copy.done { color: var(--color-success-text); }
-.live-pos[data-has-pos="false"] .lp-copy {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.lp-coords {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lp-coord-row {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  align-items: baseline;
-  gap: 8px;
-}
-.lp-coord-row .axis {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--color-text-3);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-}
-.lp-coord-row .val {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--color-text-1);
-  line-height: 1.1;
-}
-.lp-coord-row .unit {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--color-text-3);
-}
-
-/* Empty state — shown when no virtual position is set. */
-.lp-no-pos {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  color: var(--color-text-3);
-  font-size: 12px;
-}
-.lp-no-pos svg {
-  flex-shrink: 0;
-  width: 14px; height: 14px;
-}
-.lp-no-pos .hint strong {
-  display: block;
-  color: var(--color-text-2);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 1.35;
-}
-.lp-no-pos .hint span {
-  font-size: 11px;
-  color: var(--color-text-3);
-  line-height: 1.35;
 }
 
 /* Secondary-info chip — subtler border so coord / weather rows sit
@@ -234,4 +71,4 @@
   color: var(--color-text-1);
 }
 .glass-pill-strong  { border-radius: var(--radius-full); }
-.glass-panel-strong { border-radius: var(--radius-xl); }
+.glass-panel-strong { border-radius: var(--radius-lg); }

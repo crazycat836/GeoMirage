@@ -81,7 +81,7 @@ export function DeviceAvatar({ meta }: DeviceAvatarProps) {
   if (unsupported) {
     return (
       <span
-        className="w-9 h-9 rounded-[10px] grid place-items-center"
+        className="w-9 h-9 rounded-md grid place-items-center"
         style={{
           background: 'rgba(255,71,87,0.08)',
           border: '1px solid rgba(255,71,87,0.3)',
@@ -95,7 +95,7 @@ export function DeviceAvatar({ meta }: DeviceAvatarProps) {
   }
   return (
     <span
-      className="w-9 h-9 rounded-[10px] grid place-items-center text-white font-semibold text-[14px]"
+      className="w-9 h-9 rounded-md grid place-items-center text-white font-semibold text-[13px]"
       style={{
         background: `var(${isNetwork ? '--gradient-device-network' : '--gradient-device-usb'})`,
         boxShadow: 'var(--shadow-avatar-ring)',
@@ -125,7 +125,7 @@ export function DeviceInfoColumn({ device, meta }: DeviceInfoColumnProps) {
       <div className="text-[13px] font-medium text-[var(--color-text-1)] tracking-[-0.005em] truncate">
         {device.name || (unpaired ? t('device.unpaired_name') : '')}
       </div>
-      <div className="mt-0.5 font-mono text-[10.5px] text-[var(--color-text-3)] inline-flex items-center gap-1.5 min-w-0">
+      <div className="mt-0.5 text-[11px] text-[var(--color-text-3)] inline-flex items-center gap-1.5 min-w-0">
         {!unsupported && (
           isNetwork
             ? <Wifi width={10} height={10} className="text-[var(--color-success-text)] shrink-0" />

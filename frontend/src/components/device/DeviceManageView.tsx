@@ -173,7 +173,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
             return (
               <div
                 key={d.udid}
-                className="grid items-center gap-2 w-full px-2 py-2 rounded-[10px]"
+                className="grid items-center gap-2 w-full px-2 py-2 rounded-md"
                 style={{ gridTemplateColumns: '36px 1fr auto' }}
               >
                 <DeviceAvatar meta={meta} />
@@ -187,7 +187,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
                       disabled={revealing}
                       title={t('dev_mode.reveal_button')}
                       aria-label={t('dev_mode.reveal_button')}
-                      className="w-7 h-7 grid place-items-center rounded-md text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
+                      className="w-7 h-7 grid place-items-center rounded-sm text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
                     >
                       {revealing
                         ? <Loader2 width={13} height={13} className="animate-spin" />
@@ -204,7 +204,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
                       disabled={connecting}
                       title={t('device.connect_tooltip')}
                       aria-label={t('device.connect_tooltip')}
-                      className="w-7 h-7 grid place-items-center rounded-md text-[var(--color-accent-strong)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
+                      className="w-7 h-7 grid place-items-center rounded-sm text-[var(--color-accent-strong)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
                     >
                       {connecting
                         ? <Loader2 width={13} height={13} className="animate-spin" />
@@ -219,7 +219,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
                       disabled={disconnecting}
                       title={t('device.disconnect_tooltip')}
                       aria-label={t('device.disconnect_tooltip')}
-                      className="w-7 h-7 grid place-items-center rounded-md text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
+                      className="w-7 h-7 grid place-items-center rounded-sm text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-wait transition-colors"
                     >
                       {disconnecting
                         ? <Loader2 width={13} height={13} className="animate-spin" />
@@ -232,7 +232,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
                     onClick={() => setForgetUdid(d.udid)}
                     title={t('device.forget_tooltip')}
                     aria-label={t('device.forget_tooltip')}
-                    className="w-7 h-7 grid place-items-center rounded-md text-[var(--color-error-text)]/80 hover:text-[var(--color-error-text)] hover:bg-[var(--color-danger-dim)] transition-colors"
+                    className="w-7 h-7 grid place-items-center rounded-sm text-[var(--color-error-text)]/80 hover:text-[var(--color-error-text)] hover:bg-[var(--color-danger-dim)] transition-colors"
                   >
                     <Trash2 width={13} height={13} />
                   </button>
@@ -245,17 +245,17 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
 
       {paired.length > 0 && (
         <div className="border-t border-[var(--color-border-subtle)] px-3 py-2.5 flex flex-col gap-1">
-          <span className="text-[10.5px] font-semibold text-[var(--color-text-2)]">{t('device.paired_title')}</span>
+          <span className="text-[11px] font-semibold text-[var(--color-text-2)]">{t('device.paired_title')}</span>
           {paired.map((p) => (
             <div key={p.udid} className="flex items-center gap-2 py-0.5">
               <div className="flex-1 min-w-0 flex flex-col">
                 <span className="truncate text-[11px] text-[var(--color-text-1)]">
                   {p.name || `${p.udid.slice(0, 8)}…`}
                   {p.connected && (
-                    <span className="ml-1.5 text-[9.5px] text-[var(--color-accent-strong)]">{t('device.paired_connected')}</span>
+                    <span className="ml-1.5 text-[11px] text-[var(--color-accent-strong)]">{t('device.paired_connected')}</span>
                   )}
                 </span>
-                <span className="flex items-center gap-1.5 text-[10px] text-[var(--color-text-3)]">
+                <span className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-3)]">
                   {(p.has_usb_record || p.connection_types.includes('USB')) && (
                     <span className="inline-flex items-center gap-0.5"><Usb width={10} height={10} />USB</span>
                   )}
@@ -272,7 +272,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
                 onClick={() => setForgetUdid(p.udid)}
                 title={t('device.paired_unpair')}
                 aria-label={t('device.paired_unpair')}
-                className="w-6 h-6 grid place-items-center rounded-md text-[var(--color-text-3)] hover:text-[var(--color-error-text)] hover:bg-[var(--color-danger-dim)]"
+                className="w-6 h-6 grid place-items-center rounded-sm text-[var(--color-text-3)] hover:text-[var(--color-error-text)] hover:bg-[var(--color-danger-dim)]"
               >
                 <X width={12} height={12} />
               </button>
@@ -291,7 +291,7 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
           <RotateCcw width={ICON_SIZE.xs} height={ICON_SIZE.xs} />
           {t('wifi.repair_button')}
         </button>
-        <p className="text-[10.5px] text-[var(--color-text-3)] leading-[1.5]">
+        <p className="text-[11px] text-[var(--color-text-3)] leading-[1.5]">
           {t('device.popover_manage_note')}
         </p>
       </div>

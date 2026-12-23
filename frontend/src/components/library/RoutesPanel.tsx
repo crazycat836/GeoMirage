@@ -360,7 +360,7 @@ export default function RoutesPanel({ onRouteLoaded }: RoutesPanelProps) {
           <KebabMenu items={headerMenuItems} ariaLabel={t('route.actions_aria')} />
         </div>
         <div className="seg-row seg-row-compact">
-          <span className="text-[10px] text-[var(--color-text-3)]">
+          <span className="text-[11px] text-[var(--color-text-3)]">
             {t('panel.route_save_hint', { n: waypointsCount })}
           </span>
         </div>
@@ -480,7 +480,7 @@ export default function RoutesPanel({ onRouteLoaded }: RoutesPanelProps) {
                       />
                     }
                     meta={
-                      <span className="font-mono opacity-75">
+                      <span className="opacity-75">
                         {t('route.pts_count', { n: route.waypoints.length })}
                       </span>
                     }
@@ -536,7 +536,7 @@ export default function RoutesPanel({ onRouteLoaded }: RoutesPanelProps) {
                   )
                 }
                 meta={
-                  <span className="font-mono opacity-75">
+                  <span className="opacity-75">
                     {t('route.pts_count', { n: route.waypoints.length })}
                   </span>
                 }

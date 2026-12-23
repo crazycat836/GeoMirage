@@ -62,8 +62,8 @@ export default function PhoneControlDialog({ open, onClose }: PhoneControlDialog
 
   return (
     <Modal open={open} onClose={onClose} title={t('phone.title')} busy={busy} dataFc="modal.phone-control">
-      <div className="flex flex-col gap-3 p-4 min-w-[340px] max-w-[420px]">
-        <p className="text-[11px] text-[var(--color-text-3)] leading-relaxed">{t('phone.help')}</p>
+      <div className="flex flex-col gap-3">
+        <p className="text-[12px] text-[var(--color-text-2)] leading-relaxed">{t('phone.help')}</p>
 
         <label className="flex items-center justify-between gap-3 text-[13px]">
           <span>{t('phone.enable')}</span>
@@ -94,7 +94,7 @@ export default function PhoneControlDialog({ open, onClose }: PhoneControlDialog
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-col">
                 <span className="text-[11px] text-[var(--color-text-3)]">PIN</span>
-                <span className="font-mono text-[26px] tracking-[0.3em] font-semibold">{info.pin}</span>
+                <span className="font-mono text-[20px] tracking-[0.3em] font-semibold">{info.pin}</span>
               </div>
               <button
                 type="button"

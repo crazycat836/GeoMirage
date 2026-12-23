@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, cleanup, screen } from '@testing-library/react'
+import { render, cleanup, screen, act } from '@testing-library/react'
 import EtaBar from './EtaBar'
 import { I18nProvider } from '../i18n'
+import { setDockCollapsed } from '../lib/dockCollapsed'
 
 const derived = { displaySpeed: 5, isPaused: false }
 vi.mock('../contexts/SimContext', () => ({
@@ -12,7 +13,7 @@ vi.mock('../contexts/SimDerivedContext', () => ({
   useSimDerived: () => derived,
 }))
 
-afterEach(() => { cleanup(); derived.isPaused = false })
+afterEach(() => { cleanup(); derived.isPaused = false; setDockCollapsed(false) })
 
 function bar(state: string, progress: number, eta = 125) {
   return (
@@ -62,5 +63,14 @@ describe('EtaBar accessibility', () => {
     expect(pb.getAttribute('aria-valuenow')).toBe('42')
     expect(pb.getAttribute('aria-valuemin')).toBe('0')
     expect(pb.getAttribute('aria-valuemax')).toBe('100')
+  })
+
+  it('offers Pause only while the dock, which has the main Pause, is folded', () => {
+    setDockCollapsed(false)
+    const { rerender } = render(bar('navigating', 0.2))
+    expect(screen.queryByRole('button')).toBeNull()
+    act(() => setDockCollapsed(true))
+    rerender(bar('navigating', 0.2))
+    expect(screen.getByRole('button')).toBeTruthy()
   })
 })

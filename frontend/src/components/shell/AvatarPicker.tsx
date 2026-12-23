@@ -102,13 +102,13 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
         zIndex: 'var(--z-dropdown)',
         background: 'var(--color-surface-1)',
         border: '1px solid var(--color-border-strong)',
-        borderRadius: 12,
+        borderRadius: 'var(--radius-lg)',
         padding: 12,
         boxShadow: 'var(--shadow-lg)',
         color: 'var(--color-text-1)',
       }}
     >
-      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+      <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
         {t('avatar.picker_title')}
       </div>
       <div
@@ -137,7 +137,7 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
                 justifyContent: 'center',
                 background: active ? 'var(--color-accent-dim)' : 'var(--color-surface-2)',
                 border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                borderRadius: 10,
+                borderRadius: 'var(--radius-md)',
                 color: active ? 'var(--color-accent)' : 'var(--color-text-2)',
                 cursor: 'pointer',
                 transition: 'all 150ms ease',
@@ -155,7 +155,7 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
         })}
       </div>
 
-      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-3)', marginBottom: 6 }}>
+      <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-3)', marginBottom: 6 }}>
         {t('avatar.custom_label')}
       </div>
       <div
@@ -166,7 +166,7 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
           padding: 8,
           background: staged.kind === 'custom' ? 'var(--color-accent-dim)' : 'var(--color-surface-2)',
           border: `1px solid ${staged.kind === 'custom' ? 'var(--color-accent)' : 'var(--color-border)'}`,
-          borderRadius: 10,
+          borderRadius: 'var(--radius-md)',
           marginBottom: 8,
         }}
       >
@@ -191,7 +191,7 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
           style={{
             width: 44,
             height: 44,
-            borderRadius: 8,
+            borderRadius: 'var(--radius-md)',
             background: 'var(--color-surface-1)',
             border: '1px dashed var(--color-border)',
             display: 'flex',
@@ -203,7 +203,7 @@ function AvatarPicker({ anchor, onClose }: AvatarPickerProps) {
           aria-label={t('avatar.custom_preview')}
         >
           {customDataUrl ? (
-            <img src={customDataUrl} alt="" width={40} height={40} style={{ objectFit: 'cover', borderRadius: 6 }} />
+            <img src={customDataUrl} alt="" width={40} height={40} style={{ objectFit: 'cover', borderRadius: 'var(--radius-sm)' }} />
           ) : (
             <Upload size={16} color="var(--color-text-3)" />
           )}

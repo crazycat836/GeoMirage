@@ -9,6 +9,7 @@ import {
   isSpeedPresetActive,
   type SpeedPresetMode,
 } from '../../../lib/constants'
+import { Segmented } from './controls'
 
 interface SpeedPreset {
   mode: MoveMode
@@ -60,56 +61,20 @@ export default function SpeedToggle() {
   }
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('panel.speed')}
-      className="flex gap-1 p-[3px] rounded-[10px] border border-[var(--color-border)] w-full"
-      style={{ background: 'rgba(255,255,255,0.04)' }}
-    >
-      {SPEED_PRESETS.map(({ mode, Icon, labelKey, value }) => {
-        const on = isSpeedPresetActive(mode, sim)
-        return (
-          <button
-            key={mode}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onPreset(mode)}
-            className={[
-              'flex-1 inline-flex items-center justify-center gap-[7px]',
-              'h-11 px-3.5 rounded-lg',
-              'text-[13px] font-medium',
-              'transition-all duration-150 cursor-pointer',
-              on
-                ? 'text-[var(--color-accent-strong)]'
-                : 'text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.04]',
-            ].join(' ')}
-            style={on ? {
-              background: 'var(--color-accent-dim)',
-            } : undefined}
-          >
-            <Icon className="w-3.5 h-3.5" />
-            <span>{t(labelKey)}</span>
-            <span
-              className={[
-                'font-mono text-[12px] font-semibold tabular-nums tracking-[-0.02em]',
-                on ? 'text-[var(--color-accent-strong)]' : 'text-[var(--color-text-2)]',
-              ].join(' ')}
-              style={on
-                ? { background: 'transparent', padding: '2px 0' }
-                : { background: 'rgba(255,255,255,0.06)', padding: '2px 6px', borderRadius: '4px' }
-              }
-            >
-              {value}
-              {on && (
-                <span className="text-2xs font-medium tracking-[0.08em] uppercase opacity-60 ml-1">
-                  km/h
-                </span>
-              )}
-            </span>
-          </button>
-        )
-      })}
+    <div className="flex flex-1 min-w-0 items-center gap-3">
+      <Segmented
+        fill
+        size="md"
+        label={t('panel.speed')}
+        isSelected={(mode) => isSpeedPresetActive(mode, sim)}
+        onSelect={onPreset}
+        options={SPEED_PRESETS.map(({ mode, Icon, labelKey, value }) => ({
+          value: mode,
+          Icon,
+          label: <>{t(labelKey)}<span className="font-mono tabular-nums">{value}</span></>,
+        }))}
+      />
+      <span className="text-[11px] text-[var(--color-text-3)]">km/h</span>
     </div>
   )
 }

@@ -90,7 +90,7 @@ function BookmarkRowImpl({
     <>
       <span className="truncate">{b.name}</span>
       {isCopied && (
-        <span className="text-[10px] text-[var(--color-success-text)]">
+        <span className="text-[11px] text-[var(--color-success-text)]">
           <Check width={ICON_SIZE.xs} height={ICON_SIZE.xs} />
         </span>
       )}
@@ -109,16 +109,15 @@ function BookmarkRowImpl({
     <span className="inline-flex items-center gap-1.5 min-w-0">
       {place && (
         <span
-          className="inline-block uppercase"
+          className="inline-block"
           style={{
             padding: '1px 5px',
             background: 'rgba(255,255,255,0.05)',
-            borderRadius: '3px',
+            borderRadius: 'var(--radius-sm)',
             fontFamily: 'Geist, ui-sans-serif, system-ui, -apple-system, sans-serif',
-            fontSize: '9.5px',
+            fontSize: '11px',
             color: 'var(--color-text-2)',
             fontWeight: 500,
-            letterSpacing: '0.03em',
             lineHeight: 1.4,
           }}
         >
@@ -131,8 +130,8 @@ function BookmarkRowImpl({
           style={{
             padding: '1px 6px',
             background: `color-mix(in srgb, ${getTagColor(tag)} 22%, transparent)`,
-            borderRadius: '3px',
-            fontSize: '10px',
+            borderRadius: 'var(--radius-sm)',
+            fontSize: '11px',
             color: 'var(--color-text-1)',
             fontWeight: 500,
             lineHeight: 1.4,
@@ -245,7 +244,7 @@ function SelectionTile({ checked }: SelectionTileProps) {
   return (
     <span
       aria-hidden="true"
-      className="w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0"
+      className="w-9 h-9 rounded-md border flex items-center justify-center shrink-0"
       style={{
         borderColor: checked ? 'var(--color-accent)' : 'var(--color-border-strong)',
         background: checked ? 'var(--color-accent)' : 'rgba(255,255,255,0.02)',
@@ -266,7 +265,7 @@ function PlaceTile({ color }: PlaceTileProps) {
   return (
     <span
       aria-hidden="true"
-      className="w-9 h-9 rounded-[10px] grid place-items-center shrink-0"
+      className="w-9 h-9 rounded-md grid place-items-center shrink-0"
       style={{
         background: `linear-gradient(135deg, color-mix(in srgb, ${color} 22%, transparent), color-mix(in srgb, ${color} 6%, transparent))`,
         border: `1px solid color-mix(in srgb, ${color} 32%, transparent)`,
@@ -293,7 +292,7 @@ function HoverAction({ onClick, label, danger, children }: HoverActionProps) {
       aria-label={label}
       title={label}
       className={[
-        'w-7 h-7 rounded-[7px] grid place-items-center shrink-0',
+        'w-7 h-7 rounded-sm grid place-items-center shrink-0',
         'border border-[var(--color-border)] bg-white/[0.04]',
         'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
         'translate-x-1 group-hover:translate-x-0 focus-visible:translate-x-0',

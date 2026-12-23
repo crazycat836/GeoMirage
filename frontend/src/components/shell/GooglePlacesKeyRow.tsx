@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { KeyRound, Eye, EyeOff, ExternalLink } from 'lucide-react'
+import { Eye, EyeOff, ExternalLink } from 'lucide-react'
 import { useT } from '../../i18n'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS, removeLS } from '../../lib/local-storage'
@@ -36,18 +36,11 @@ export default function GooglePlacesKeyRow() {
   }, [])
 
   return (
-    <div className="flex flex-col gap-2 px-3 py-[9px]">
-      <div className="flex items-center gap-3">
-        <span className="w-7 h-7 rounded-lg grid place-items-center shrink-0 border text-[var(--color-text-2)] border-[var(--color-border)] bg-white/[0.04]">
-          <KeyRound className="w-[14px] h-[14px]" />
-        </span>
-        <span className="flex-1 text-left text-[13px] text-[var(--color-text-1)] tracking-[-0.005em] truncate">
-          {t('settings.google_key')}
-        </span>
-      </div>
+    <div className="flex flex-col gap-2 px-3 py-2">
+      <span className="text-[13px] text-[var(--color-text-1)]">{t('settings.google_key')}</span>
 
-      <div className="flex items-center gap-2 pl-10">
-        <div className="flex-1 flex items-center gap-2 px-2.5 h-8 rounded-lg border border-[var(--color-border)] bg-white/[0.03]">
+      <div className="flex items-center gap-2">
+        <div className="flex-1 flex items-center gap-2 px-2.5 h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)]">
           <input
             type={revealed ? 'text' : 'password'}
             value={value}
@@ -73,7 +66,7 @@ export default function GooglePlacesKeyRow() {
         </div>
       </div>
 
-      <p className="pl-10 text-[11px] leading-snug text-[var(--color-text-3)]">
+      <p className="text-[11px] leading-snug text-[var(--color-text-3)]">
         {t('settings.google_key_hint')}{' '}
         <a
           href={GET_KEY_URL}

@@ -104,7 +104,7 @@ export default function Drawer({
           <div className="flex-1 min-w-0">
             <h2
               id={titleId}
-              className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--color-text-1)] leading-tight"
+              className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-text-1)] leading-tight"
             >
               {title}
             </h2>

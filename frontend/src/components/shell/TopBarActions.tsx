@@ -1,6 +1,7 @@
 import React from 'react'
 import { Smartphone, Bookmark, Settings } from 'lucide-react'
 import { useT } from '../../i18n'
+import { useDeviceContext } from '../../contexts/DeviceContext'
 import LocatePcButton from './LocatePcButton'
 
 interface TopBarActionsProps {
@@ -26,6 +27,7 @@ export default function TopBarActions({
   onPcLocated,
 }: TopBarActionsProps) {
   const t = useT()
+  const connected = useDeviceContext().connectedDevices.length > 0
 
   return (
     <div data-fc="topbar.actions" className="flex items-center gap-2">
@@ -34,7 +36,8 @@ export default function TopBarActions({
       )}
       <ActionButton
         icon={Smartphone}
-        label={t('device.add_device')}
+        label={`${t('device.add_device')} · ${connected ? t('device.dot_connected') : t('device.dot_none')}`}
+        dot={connected ? 'on' : 'off'}
         onClick={(e) => onDeviceClick?.(e.currentTarget)}
         disabled={addDeviceDisabled}
         data-device-trigger
@@ -59,14 +62,16 @@ interface ActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
   icon: React.ComponentType<{ className?: string }>
   label: string
   shortcut?: string
+  /** Small status dot at the top-right corner. */
+  dot?: 'on' | 'off'
 }
 
-function ActionButton({ icon: Icon, label, shortcut, ...rest }: ActionButtonProps) {
+function ActionButton({ icon: Icon, label, shortcut, dot, ...rest }: ActionButtonProps) {
   return (
     <button
       {...rest}
       className={[
-        'glass-pill w-11 h-11 grid place-items-center',
+        'glass-pill relative w-11 h-11 grid place-items-center',
         'text-[var(--color-text-1)]',
         'hover:bg-[var(--color-surface-hover)] hover:border-[var(--color-border-strong)]',
         'active:scale-95',
@@ -78,6 +83,13 @@ function ActionButton({ icon: Icon, label, shortcut, ...rest }: ActionButtonProp
       aria-label={label}
     >
       <Icon className="w-[18px] h-[18px]" />
+      {dot && (
+        <span
+          aria-hidden="true"
+          className="absolute top-2 right-2 w-2 h-2 rounded-full border border-[var(--color-surface-0)]"
+          style={{ background: dot === 'on' ? 'var(--color-success-text)' : 'var(--color-text-3)' }}
+        />
+      )}
     </button>
   )
 }

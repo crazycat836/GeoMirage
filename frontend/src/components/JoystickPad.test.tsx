@@ -17,7 +17,7 @@ function renderPad(extra?: React.ReactNode) {
   const onRelease = vi.fn()
   const utils = render(
     <I18nProvider>
-      <JoystickPad direction={0} intensity={0} onMove={onMove} onRelease={onRelease} />
+      <JoystickPad onMove={onMove} onRelease={onRelease} />
       {extra}
     </I18nProvider>,
   )

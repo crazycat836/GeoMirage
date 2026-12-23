@@ -17,10 +17,10 @@
 
 .modal-dialog {
   width: 360px;
-  background: rgba(26, 29, 39, 0.96);
-  border: 1px solid rgba(167, 139, 250, 0.25);
-  border-radius: var(--radius-md);
-  padding: 22px;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
   color: var(--color-text-1);
   box-shadow: var(--shadow-xl);
   font-size: var(--text-base);
@@ -28,14 +28,14 @@
 }
 
 .modal-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .modal-body {
   font-size: var(--text-sm);
-  opacity: 0.75;
+  color: var(--color-text-2);
   margin-bottom: 12px;
   line-height: var(--leading-normal);
 }

@@ -144,7 +144,7 @@ export default function SaveRouteDialog({ open, onClose }: SaveRouteDialogProps)
               ))}
             </select>
           )}
-          <span className="text-[10px] text-[var(--color-text-3)] leading-snug">
+          <span className="text-[11px] text-[var(--color-text-3)] leading-snug">
             {t('panel.route_save_hint', { n: waypointsCount })}
           </span>
         </div>

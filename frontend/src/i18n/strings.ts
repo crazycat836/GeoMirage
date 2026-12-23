@@ -34,13 +34,12 @@ export const STRINGS = {
   'status.copy_coord': { zh: '複製座標', en: 'Copy coordinates' },
   'status.virtual_position': { zh: '虛擬定位', en: 'Virtual position' },
   'status.no_position_title': { zh: '尚未設定位置', en: 'No position set' },
-  'status.no_position_hint': { zh: '使用瞬移或點擊地圖設定虛擬位置', en: 'Teleport or tap the map to set a virtual location' },
-  'status.no_location': { zh: '無位置', en: 'No location' },
+  'status.no_position_hint': { zh: '點地圖或用瞬移設定', en: 'Click the map or teleport to set one' },
   'status.restore_all': { zh: '清除全部虛擬定位', en: 'Clear all virtual locations' },
-  'status.set_initial': { zh: '預設畫面', en: 'Default view' },
-  'status.set_initial_prompt': { zh: '輸入預設畫面座標 (格式 lat, lng,例如 25.033, 121.564)。留空清除自訂值。', en: 'Enter default view coordinates as "lat, lng" (e.g. 25.033, 121.564). Leave blank to clear.' },
+  'status.set_initial': { zh: '起始位置', en: 'Start position' },
+  'status.set_initial_prompt': { zh: '輸入起始位置座標 (格式 lat, lng,例如 25.033, 121.564)。留空清除自訂值。', en: 'Enter start position coordinates as "lat, lng" (e.g. 25.033, 121.564). Leave blank to clear.' },
   'status.set_initial_invalid': { zh: '座標格式錯誤,請輸入「緯度, 經度」,範圍 lat ±90 / lng ±180', en: 'Invalid format. Use "lat, lng" with lat in ±90 and lng in ±180.' },
-  'status.set_initial_saved': { zh: '已儲存預設畫面:{lat}, {lng} (下次開啟生效)', en: 'Default view saved: {lat}, {lng} (effective next launch)' },
+  'status.set_initial_saved': { zh: '已儲存起始位置:{lat}, {lng} (下次開啟生效)', en: 'Start position saved: {lat}, {lng} (effective next launch)' },
   'status.cooldown_dual_disabled': { zh: '雙裝置模式不支援冷卻保護', en: 'Cooldown not supported in dual-device mode' },
   'status.cooldown_badge': { zh: '冷卻 {t}', en: 'Cooldown {t}' },
 
@@ -50,6 +49,8 @@ export const STRINGS = {
   'group.action_all_failed': { zh: '{action} 失敗', en: '{action} failed on all devices' },
 
   // ── Device chip ──────────────────────────────
+  'device.dot_connected': { zh: '已連線', en: 'Connected' },
+  'device.dot_none': { zh: '未連線', en: 'Not connected' },
   'device.add_device': { zh: '新增裝置', en: 'Add device' },
   'device.chip_disconnect': { zh: '中斷此裝置', en: 'Disconnect this device' },
   'device.chip_restore': { zh: '還原此裝置', en: 'Restore this device' },
@@ -106,8 +107,6 @@ export const STRINGS = {
   'panel.apply_speed_failed': { zh: '套用失敗', en: 'Apply failed' },
   'panel.coord_lat': { zh: '緯度', en: 'Latitude' },
   'panel.coord_lng': { zh: '經度', en: 'Longitude' },
-  'panel.waypoints_none': { zh: '尚無路徑點', en: 'No waypoints yet' },
-  'panel.waypoints_empty': { zh: '在地圖上點擊新增路徑點,或使用上方的隨機產生', en: 'Click the map to add waypoints, or use random generate above' },
   'route.quick_save': { zh: '儲存路線', en: 'Save Route' },
   'panel.route_name': { zh: '路線名稱', en: 'Route name' },
   'panel.route_save_hint': { zh: '目前路徑點: {n} 個,輸入名稱後按儲存即可保存', en: 'Current waypoints: {n}, enter a name and click Save' },
@@ -159,7 +158,7 @@ export const STRINGS = {
   'map.device_disconnected': { zh: '未連線裝置,點此開啟裝置面板', en: 'No device connected — open the device panel' },
   'map.teleport_here': { zh: '瞬移到這裡', en: 'Teleport here' },
   'map.navigate_here': { zh: '導航到這裡', en: 'Navigate here' },
-  'map.add_waypoint': { zh: '添加路徑點', en: 'Add waypoint' },
+  'map.add_waypoint': { zh: '新增路徑點', en: 'Add waypoint' },
   'map.add_bookmark': { zh: '加入座標收藏', en: 'Add to bookmarks' },
   'map.copy_coords': { zh: '複製座標', en: 'Copy coordinates' },
   'map.coords_copied': { zh: '座標已複製', en: 'Coordinates copied' },
@@ -192,7 +191,8 @@ export const STRINGS = {
   'eta.eta': { zh: '預計到達', en: 'ETA' },
 
   // ── Joystick ─────────────────────────────────
-  'joy.drag_or_keys': { zh: '拖曳或按 WASD / 方向鍵', en: 'Drag or press WASD / arrow keys' },
+  'dock.clear_waypoints': { zh: '清除路徑點', en: 'Clear waypoints' },
+  'joy.drag_or_keys': { zh: '拖曳搖桿或按 WASD / 方向鍵，就會開始移動', en: 'Drag the pad or press WASD / arrow keys to start moving' },
   'joy.pad_aria_label': { zh: '搖桿控制盤,拖曳或按 WASD / 方向鍵移動裝置', en: 'Joystick pad — drag or press WASD / arrow keys to move device' },
   'joy.north': { zh: '北', en: 'N' },
   'joy.east': { zh: '東', en: 'E' },
@@ -330,8 +330,6 @@ export const STRINGS = {
   'teleport.no_position': { zh: '尚無目前位置', en: 'No current position' },
 
   // ── Panel extras ────────────────────────────
-  'panel.navigate_hint': { zh: '在地圖上右鍵選擇目的地', en: 'Right-click on the map to set destination' },
-  'panel.joystick_hint': { zh: '拖曳下方面板裡的搖桿,或按 WASD / 方向鍵控制移動', en: 'Drag the pad in the dock, or press WASD / arrow keys to move' },
   'settings.title': { zh: '設定', en: 'Settings' },
   'settings.map_layer': { zh: '地圖圖層', en: 'Map layer' },
   'settings.search_provider': { zh: '地址搜尋來源', en: 'Search provider' },
@@ -342,14 +340,12 @@ export const STRINGS = {
   'settings.google_key_get': { zh: '如何取得金鑰', en: 'How to get a key' },
   'settings.google_key_show': { zh: '顯示金鑰', en: 'Show key' },
   'settings.google_key_hide': { zh: '隱藏金鑰', en: 'Hide key' },
-  'settings.preferences': { zh: '偏好設定', en: 'Preferences' },
   'settings.wifi_keepalive': { zh: '螢幕暗掉時維持 WiFi 連線', en: 'Keep Wi-Fi alive on screen dim' },
   'settings.wifi_keepalive_aria': { zh: '切換螢幕暗掉時維持 WiFi 連線', en: 'Toggle keeping Wi-Fi alive on screen dim' },
   'settings.wifi_keepalive_hint': { zh: '開啟後,停在虛擬位置、暫停中或路線在兩段之間等待時,會定期重新發送目前位置,避免 iPhone 螢幕變暗後 WiFi tunnel 中斷。會稍微增加耗電。', en: 'When on, the current virtual location is re-sent while idle, paused, or waiting between route legs, so the Wi-Fi tunnel survives the iPhone screen dimming. Uses a little more battery.' },
   'settings.wifi_keepalive_failed': { zh: '無法更新 WiFi 保持連線設定', en: 'Could not update the Wi-Fi keep-alive setting' },
-  'settings.theme': { zh: '主題', en: 'Theme' },
-  'settings.theme_dark': { zh: '深色', en: 'Dark' },
-  'settings.about': { zh: '關於', en: 'About' },
+  'settings.advanced': { zh: '進階設定', en: 'Advanced' },
+  'settings.cooldown_desc': { zh: '瞬移後依距離倒數冷卻時間，關閉後不倒數', en: 'Counts down after a teleport, by distance. Off: no countdown' },
   'settings.version': { zh: '版本', en: 'Version' },
   'search.unified_placeholder': { zh: '搜尋地址或輸入座標...', en: 'Search address or enter coordinates...' },
   'search.coord_detected': { zh: '前往座標', en: 'Go to coordinates' },
@@ -475,7 +471,6 @@ export const STRINGS = {
     zh: 'iPhone 的開發者模式已關閉,無法模擬定位。請到「設定 → 隱私權與安全性 → 開發者模式」開啟並重新開機,然後重新連線。',
     en: 'Developer Mode is off on the iPhone, so location simulation cannot start. Enable it under Settings → Privacy & Security → Developer Mode, restart the phone, then reconnect.',
   },
-  'panel.pts_short': { zh: 'pts', en: 'pts' },
 
   // ── Toasts extra ─────────────────────────────
   'toast.no_position_random': { zh: '尚未取得目前位置,無法產生隨機路徑點', en: 'No current position, cannot generate random waypoints' },
@@ -573,15 +568,12 @@ export const STRINGS = {
   'map.destination': { zh: '目的地', en: 'Destination' },
 
   // ── Pause settings ──────────────────────────
-  'pause.multi_stop': { zh: '每站隨機暫停', en: 'Random pause at each stop' },
-  'pause.loop': { zh: '每圈隨機暫停', en: 'Random pause between laps' },
 
   // AMFI reveal Developer Mode — only shown in DeviceDrawer when the
   // device is USB-connected, iOS 16+, and developer_mode_enabled === false.
   'dev_mode.reveal_button':  { zh: '顯示開發者模式', en: 'Reveal Developer Mode' },
   'dev_mode.reveal_success': { zh: '已在 iPhone 設定內顯示開發者模式', en: 'Developer Mode option revealed in Settings' },
   'dev_mode.reveal_failed':  { zh: '顯示開發者模式失敗', en: 'Failed to reveal Developer Mode' },
-  'pause.random_walk': { zh: '每段隨機暫停', en: 'Random pause between legs' },
 
   // ── DDI mount overlay ───────────────────────
   'ddi.downloading_title': { zh: '正在下載開發者映像檔', en: 'Downloading Developer Disk Image' },
@@ -603,45 +595,36 @@ export const STRINGS = {
   'locate.fetch': { zh: '取得位置', en: 'Fetch location' },
 
   // ── Panel hints (mode-specific subtitle copy) ──
-  'panel.teleport_hint': { zh: '在地圖上按右鍵設定目的地,或在搜尋欄輸入座標或地址。', en: 'Right-click the map to set a destination, or enter coordinates or an address in the search bar.' },
 
   // ── Waypoint chain (inline chips) ──────────────
-  'chain.aria_label': { zh: '路徑點列表', en: 'Waypoint chain' },
-  'chain.add_stop': { zh: '加入停靠點', en: 'Add stop' },
-  'chain.random_stop': { zh: '隨機停靠點', en: 'Random stop' },
+  'chain.random_stop': { zh: '隨機產生', en: 'Random' },
   'chain.optimize_order': { zh: '優化順序', en: 'Optimize order' },
   'chain.optimize_hint': { zh: '重排路徑點順序以縮短總路程,減少來回走', en: 'Reorder waypoints to shorten the route and remove back-and-forth legs' },
   'toast.route_order_optimized': { zh: '已優化路徑點順序', en: 'Waypoint order optimized' },
   'toast.route_order_already_optimal': { zh: '目前順序已是最佳', en: 'Order is already optimal' },
   'toast.route_optimize_failed': { zh: '優化失敗:{msg}', en: 'Optimize failed: {msg}' },
-  'chain.loop': { zh: '循環', en: 'Loop' },
-  'chain.loop_back_tooltip': { zh: '返回起點形成循環', en: 'Loops back to start' },
   'chain.remove': { zh: '移除', en: 'Remove' },
-  'chain.loop_back': { zh: '返回起點', en: 'Loop back to start' },
-  'chain.repeats_route': { zh: '重複路線', en: 'Repeats route' },
   'chain.bookmark': { zh: '加入書籤', en: 'Save as bookmark' },
   'dock.distance': { zh: '距離', en: 'Distance' },
-  'dock.total_distance': { zh: '總距離', en: 'Total dist.' },
   'dock.est_time': { zh: '預估時間', en: 'Est. time' },
   'dock.cooldown': { zh: '冷卻', en: 'Cooldown' },
   'dock.auto_jitter': { zh: '自動抖動', en: 'Auto-jitter' },
-  'dock.loop': { zh: '循環', en: 'Loop' },
-  'dock.count': { zh: '次數', en: 'Count' },
+  'dock.route_loop': { zh: '巡迴', en: 'Loop' },
+  'dock.laps': { zh: '圈數', en: 'Laps' },
+  'dock.endless': { zh: '無限循環', en: 'Endless' },
+  'dock.waypoint_count': { zh: '{n} 個路徑點', en: '{n} waypoint(s)' },
   'dock.pause_toggle': { zh: '暫停', en: 'Pause' },
-  'dock.stops': { zh: '站數', en: 'Stops' },
   'dock.radius': { zh: '半徑', en: 'Radius' },
   'dock.waypoints': { zh: '路徑點', en: 'Waypoints' },
   'dock.generate_waypoints': { zh: '產生路徑點', en: 'Generate waypoints' },
   'action.cancel': { zh: '取消', en: 'Cancel' },
   'action.disabled_no_device': { zh: '尚未連接裝置', en: 'No device connected' },
   'action.disabled_no_destination': { zh: '尚未設定目的地', en: 'No destination set' },
-  'action.disabled_min_waypoints': { zh: '至少需要 2 個路徑點', en: 'Need at least 2 waypoints' },
+  'action.disabled_min_waypoints': { zh: '起點之外至少要有 1 個路徑點', en: 'Add at least 1 waypoint after the start' },
   'action.disabled_min_one_waypoint': { zh: '至少需要 1 個路徑點', en: 'Need at least 1 waypoint' },
   'dock.speed': { zh: '速度', en: 'Speed' },
   'dock.heading': { zh: '方向', en: 'Heading' },
   'dock.sensitivity': { zh: '靈敏度', en: 'Sensitivity' },
-  'dock.wander_zone': { zh: '漫步區域', en: 'Wander zone' },
-  'dock.wandering': { zh: '漫步中', en: 'Wandering' },
   'dock.route_submode_aria': { zh: '路線模式', en: 'Route mode' },
   'dock.flower_segments': { zh: '點數', en: 'Points' },
   'dock.flower_laps': { zh: '圈數', en: 'Laps' },
@@ -651,8 +634,6 @@ export const STRINGS = {
   'dock.flower_transfer': { zh: '移動方式', en: 'Transfer' },
   'dock.flower_walk': { zh: '步行', en: 'Walk' },
   'dock.flower_teleport': { zh: '瞬移', en: 'Teleport' },
-  'dock.flower_forever': { zh: '不限次數', en: 'Until stopped' },
-  'panel.flower_hint': { zh: '在每個路徑點周圍繞一圈,讓花鋪成一片', en: 'Walks a circle around each waypoint so flowers cover an area' },
 
   // ── ETA ─────────────────────────────────────────
   'eta.progress_aria': { zh: '進度', en: 'Progress' },
@@ -738,10 +719,9 @@ export const STRINGS = {
   'route.sub_loop': { zh: '巡迴', en: 'Loop' },
   'route.sub_multi': { zh: '多點', en: 'Multi-stop' },
   'route.sub_random': { zh: '隨機', en: 'Random' },
-  'toast.route_cleared': { zh: '切換模式已清除目前的路徑點', en: 'Switching mode cleared the staged waypoints' },
   'toast.route_loaded': { zh: '已載入路線「{name}」', en: 'Route "{name}" loaded' },
-  'chain.add_hint': { zh: '點地圖,或右鍵選「添加路徑點」來新增停靠點', en: 'Click the map, or right-click → Add waypoint, to add stops' },
-  'chain.reorder_aria': { zh: '拖曳重新排序停靠點', en: 'Drag to reorder stops' },
+  'chain.add_hint': { zh: '點地圖或按右鍵新增路徑點', en: 'Click or right-click the map to add waypoints' },
+  'chain.reorder_aria': { zh: '拖曳調整路徑點順序', en: 'Drag to reorder waypoints' },
 
   // ── Device connect / DDI feedback (UX fixes) ──
   'device.connecting': { zh: '連線中…', en: 'Connecting…' },
@@ -786,8 +766,6 @@ export const STRINGS = {
   'error_boundary.restart': { zh: '重新啟動', en: 'Restart' },
 
   // ── Keyboard drag-reorder announcements (ReorderableList) ──
-  'chain.stop_n': { zh: '停靠點 {n}', en: 'Stop {n}' },
-  'chain.stop_n_next': { zh: '停靠點 {n} · 距下一站 {dist}', en: 'Stop {n} · {dist} next' },
   'dnd.instructions': {
     zh: '按空白鍵或 Enter 拿起項目，用方向鍵移動，再按一次空白鍵或 Enter 放下，按 Esc 取消。',
     en: 'To pick up an item, press space or enter. Use the arrow keys to move it, press space or enter again to drop it, or press escape to cancel.',

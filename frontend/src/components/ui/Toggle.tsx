@@ -9,14 +9,9 @@ interface ToggleProps {
 }
 
 /**
- * Shared `role="switch"` toggle. Used by SettingsMenu preference rows
- * and PauseControl. 36×20 pill with a 16×16 sliding thumb — matches
- * `.toggle-switch` in DESIGN.md §4. `--color-accent` when on, `white/10`
- * when off.
- *
- * Thumb is anchored at `left-[2px]` rather than relying on the default
- * auto-position so `translate-x-[16px]` lands cleanly at (18, 2) in the
- * checked state (2px inset on each side of the 36px track).
+ * Shared `role="switch"` toggle: 32×18 track, 14px thumb. On = tinted
+ * accent track with a light accent thumb, off = grey on grey, so a row of
+ * switches never outshines the main button (DESIGN.md §4).
  *
  * Rendered as a real `<button>` so keyboard Enter/Space activation
  * comes for free; aria-checked reflects the bound state.
@@ -32,15 +27,19 @@ export default function Toggle({ checked, onChange, disabled, ariaLabel, id }: T
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={[
-        'relative w-9 h-5 rounded-full shrink-0 transition-colors',
+        'relative w-8 h-[18px] rounded-full shrink-0 transition-colors cursor-pointer',
+        'shadow-[inset_0_0_0_1px_var(--color-border)]',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
         'disabled:opacity-40 disabled:cursor-not-allowed',
-        checked ? 'bg-[var(--color-accent)]' : 'bg-white/10',
+        checked ? 'bg-[var(--color-accent-track)]' : 'bg-[var(--color-surface-3)]',
       ].join(' ')}
     >
       <span
         className={[
-          'absolute top-[2px] left-[2px] w-4 h-4 rounded-full bg-white transition-transform',
-          checked ? 'translate-x-[16px]' : 'translate-x-0',
+          'absolute top-[2px] left-[2px] w-3.5 h-3.5 rounded-full transition-transform',
+          checked
+            ? 'translate-x-[14px] bg-[var(--color-accent-strong)]'
+            : 'translate-x-0 bg-[var(--color-text-3)]',
         ].join(' ')}
       />
     </button>

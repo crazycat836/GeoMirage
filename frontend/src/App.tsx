@@ -155,9 +155,11 @@ function SimMapLayer({
   const bm = useBookmarkContext()
   const health = useConnectionHealth()
 
+  // Waypoints outlive a mode switch, but only the Route modes draw them.
+  const showWaypoints = isRouteSubMode(sim.mode)
   const mapWaypoints = useMemo(
-    () => sim.waypoints.map((w: LatLng, i: number) => ({ ...w, index: i })),
-    [sim.waypoints],
+    () => (showWaypoints ? sim.waypoints.map((w: LatLng, i: number) => ({ ...w, index: i })) : []),
+    [sim.waypoints, showWaypoints],
   )
 
   // Static preview for the ETA bar before simulation starts.
@@ -273,17 +275,6 @@ function AppShell() {
   const sim = useSimOverview()
   const health = useConnectionHealth()
   const { handlePause, handleResume, setMode, clearDdiMounting } = simActions
-
-  // Mode switching out of the Route family discards the staged waypoints
-  // (see useSimulation.setMode). Warn with a toast when that throws away a
-  // non-empty route so the loss is never silent. Switching *within* the Route
-  // family (Loop / MultiStop / Random) preserves the chain — no warning there.
-  const handleModeChange = useCallback((next: SimMode) => {
-    if (isRouteSubMode(sim.mode) && !isRouteSubMode(next) && sim.waypoints.length > 0) {
-      toast.showToast(t('toast.route_cleared'))
-    }
-    setMode(next)
-  }, [sim.mode, sim.waypoints.length, setMode, toast, t])
 
   // Search box: in Teleport mode it stages a pending destination (the
   // panel then shows a Go button) instead of teleporting immediately.
@@ -446,7 +437,7 @@ function AppShell() {
         const modeForKey: SimMode[] = [SimMode.Teleport, SimMode.Navigate, SimMode.Loop, SimMode.Joystick]
         const next = modeForKey[parseInt(e.key) - 1]
         // Like the Route tab: pressing 3 while in Flower stays in Flower.
-        handleModeChange(next === SimMode.Loop && sim.mode === SimMode.Flower ? SimMode.Flower : next)
+        setMode(next === SimMode.Loop && sim.mode === SimMode.Flower ? SimMode.Flower : next)
         return
       }
       if (!isInput && e.key === ' ' && sim.isRunning) {
@@ -459,7 +450,7 @@ function AppShell() {
     return () => window.removeEventListener('keydown', handler)
     // Deps are stable actions + the two run-state booleans — the listener
     // re-subscribes when the run/pause state flips, not on position ticks.
-  }, [handleModeChange, sim.mode, sim.isRunning, sim.isPaused, handlePause, handleResume])
+  }, [setMode, sim.mode, sim.isRunning, sim.isPaused, handlePause, handleResume])
 
   return (
     <div className="relative w-screen h-screen overflow-hidden">
@@ -523,7 +514,7 @@ function AppShell() {
 
       <BottomDock />
 
-      <BottomModeBar activeMode={sim.mode} onModeChange={handleModeChange} />
+      <BottomModeBar activeMode={sim.mode} onModeChange={setMode} />
       <SettingsMenu open={settingsOpen} onClose={() => setSettingsOpen(false)} layerKey={layerKey} onLayerChange={handleLayerChange} />
       <DevicesPopover
         anchor={devicesPopoverAnchor}

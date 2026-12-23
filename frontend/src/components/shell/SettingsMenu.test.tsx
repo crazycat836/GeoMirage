@@ -54,3 +54,17 @@ describe('SettingsMenu dialogs', () => {
     expect(screen.queryByText(row)).toBeNull()
   })
 })
+
+describe('SettingsMenu advanced rows', () => {
+  it('keeps the rarely used rows folded until Advanced is opened', () => {
+    render(<Host />)
+    expect(screen.getByText('settings.map_layer')).toBeTruthy()
+    expect(screen.queryByText('settings.coord_system')).toBeNull()
+    const advanced = screen.getByRole('button', { name: 'settings.advanced' })
+    expect(advanced.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(advanced)
+    expect(advanced.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('settings.coord_system')).toBeTruthy()
+    expect(screen.getByText('status.open_log')).toBeTruthy()
+  })
+})

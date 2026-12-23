@@ -98,12 +98,10 @@ export default function BottomModeBar({ activeMode, onModeChange }: BottomModeBa
       data-fc="bottom.mode-bar"
       aria-label={t('shell.modes_aria')}
       className={[
-        'glass-pill-strong fixed bottom-3 left-1/2 -translate-x-1/2 z-[var(--z-ui)]',
-        'flex items-center gap-1.5 p-2',
-        // Reserve a wider side gutter than the dock (128px vs 48px) so the
-        // centered bar never slides under the bottom-right zoom controls at
-        // the minimum window width.
-        'w-[min(920px,calc(100vw-128px))] overflow-x-auto scrollbar-none',
+        'surface-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-[var(--z-ui)]',
+        'flex items-center gap-1.5 p-1.5',
+        // Same width as the dock above it, so the two read as one column.
+        'w-[min(760px,calc(100vw-104px))] overflow-x-auto scrollbar-none',
       ].join(' ')}
       role="tablist"
     >
@@ -122,30 +120,17 @@ export default function BottomModeBar({ activeMode, onModeChange }: BottomModeBa
             onClick={() => onModeChange(onSelect(activeMode))}
             onKeyDown={(e) => onKey(e, i)}
             className={[
-              'flex-1 inline-flex items-center justify-center gap-2 h-11 px-4 rounded-full',
-              'text-[13px] font-medium whitespace-nowrap',
-              'transition-[background,color,box-shadow] duration-150 cursor-pointer',
+              'flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md',
+              'text-[13px] whitespace-nowrap',
+              'transition-colors duration-150 cursor-pointer',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]',
               active
-                ? 'bg-[var(--color-accent)] text-[var(--color-surface-0)] font-semibold'
+                ? 'bg-[var(--color-surface-3)] text-[var(--color-accent-strong)] font-semibold'
                 : 'text-[var(--color-text-2)] hover:text-[var(--color-text-1)] hover:bg-white/[0.04]',
             ].join(' ')}
-            style={active ? { boxShadow: 'var(--shadow-glow)' } : undefined}
           >
-            <span className="w-5 h-5 inline-flex items-center justify-center shrink-0">
-              <Icon className="w-5 h-5" />
-            </span>
+            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className={active ? '' : 'hidden sm:inline'}>{t(labelKey)}</span>
-            <span
-              className="font-mono text-[10px] px-[5px] py-px rounded"
-              style={active
-                ? { background: 'rgba(0,0,0,0.15)', color: 'rgba(0,0,0,0.6)' }
-                : { background: 'rgba(255,255,255,0.06)', color: 'var(--color-text-3)' }
-              }
-              aria-hidden="true"
-            >
-              {kbd}
-            </span>
           </button>
         )
       })}

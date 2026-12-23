@@ -217,7 +217,7 @@ export default function SearchBar({ onTeleport, deviceConnected }: SearchBarProp
           className="flex-1 bg-transparent border-none outline-none text-[var(--color-text-1)] text-[13px] placeholder:text-[var(--color-text-3)]"
         />
         {!focused && (
-          <kbd className="text-[10px] font-mono text-[var(--color-text-3)] bg-white/[0.05] px-1.5 py-0.5 rounded border border-[var(--color-border)]">
+          <kbd className="text-[11px] font-mono text-[var(--color-text-3)] bg-white/[0.05] px-1.5 py-0.5 rounded-sm border border-[var(--color-border)]">
             ⌘K
           </kbd>
         )}
@@ -229,7 +229,7 @@ export default function SearchBar({ onTeleport, deviceConnected }: SearchBarProp
           id="search-listbox"
           role="listbox"
           aria-label={t('search.results_aria')}
-          className="absolute top-full left-0 mt-2 w-full surface-popup rounded-xl overflow-hidden anim-fade-slide-up"
+          className="absolute top-full left-0 mt-2 w-full surface-popup rounded-lg overflow-hidden anim-fade-slide-up"
           onMouseDown={(e) => e.preventDefault()}
         >
           {/* Coordinate match */}
@@ -250,7 +250,7 @@ export default function SearchBar({ onTeleport, deviceConnected }: SearchBarProp
             >
               <MapPin className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-medium text-[var(--color-text-1)]">
+                <div className="text-[13px] font-medium text-[var(--color-text-1)]">
                   {t('search.coord_detected')}
                 </div>
                 <div className="text-[12px] font-mono text-[var(--color-text-3)]">
@@ -288,7 +288,7 @@ export default function SearchBar({ onTeleport, deviceConnected }: SearchBarProp
               >
                 <MapPin className="w-4 h-4 text-[var(--color-text-3)] shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] text-[var(--color-text-1)] truncate">
+                  <div className="text-[13px] text-[var(--color-text-1)] truncate">
                     {r.name}
                   </div>
                   {r.address && (

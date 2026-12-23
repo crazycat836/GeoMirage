@@ -19,7 +19,7 @@ import { generateRandomTour } from '../lib/waypoint_gen'
 import { useDeviceContext } from './DeviceContext'
 import { useToastContext } from './ToastContext'
 import { useWebSocketContext } from './WebSocketContext'
-import { useSimSettings } from './SimSettingsContext'
+import { useSimSettings, JOYSTICK_SENSITIVITY_DEFAULT } from './SimSettingsContext'
 import { useT } from '../i18n'
 import type { StringKey } from '../i18n'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -157,7 +157,7 @@ export function SimProvider({ children }: SimProviderProps) {
   const { updateFromPad: joystickInput } = useJoystick(
     (type, data) => sendMessage(type, { ...data }),
     sim.mode === SimMode.Joystick,
-    joystickSensitivity / 3,
+    joystickSensitivity / JOYSTICK_SENSITIVITY_DEFAULT,
   )
 
   // ── Latest-value snapshot for the stable action handlers ───────────

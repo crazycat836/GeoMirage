@@ -506,7 +506,7 @@ export default function BookmarksPanel({ onBookmarkClick }: BookmarksPanelProps)
               <SectionHeader
                 title={section.label}
                 right={
-                  <span className="font-mono text-[10px] text-[var(--color-text-3)] opacity-70">
+                  <span className="font-mono text-[11px] text-[var(--color-text-3)] opacity-70">
                     {section.list.length}
                   </span>
                 }

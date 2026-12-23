@@ -11,7 +11,7 @@ interface BookmarksFooterProps {
 }
 
 const SECONDARY_BTN_CLASS = [
-  'inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-[12px]',
+  'inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-md',
   'text-[12px] font-semibold shrink-0',
   'bg-white/[0.04] border border-[var(--color-border)]',
   'hover:bg-white/[0.08]',
@@ -20,7 +20,7 @@ const SECONDARY_BTN_CLASS = [
 ].join(' ')
 
 const PRIMARY_BTN_CLASS = [
-  'flex-1 inline-flex items-center justify-center gap-2 h-11 rounded-[12px]',
+  'flex-1 inline-flex items-center justify-center gap-2 h-11 rounded-md',
   'text-[13px] font-semibold',
   'transition-[transform,box-shadow,opacity] duration-150',
   'hover:-translate-y-px',
@@ -76,8 +76,7 @@ export default function BookmarksFooter({
         className={PRIMARY_BTN_CLASS}
         style={{
           background: 'var(--color-accent)',
-          color: 'white',
-          boxShadow: 'var(--shadow-glow)',
+          color: 'var(--color-surface-0)',
         }}
       >
         <Plus width={ICON_SIZE.sm} height={ICON_SIZE.sm} strokeWidth={2.5} />
