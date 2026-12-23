@@ -7,7 +7,7 @@ from pymobiledevice3.exceptions import DeviceNotFoundError, PairingError
 
 from api._deps import get_app_state, get_device_manager
 from api._errors import ErrorCode, http_err, ios_unsupported_error, max_devices_error
-from services import connection_state
+from services import connection_state, known_devices, paired_devices
 from config import MAX_DEVICES
 from core import device_forget
 from core.device_forget import ForgetFailedError
@@ -123,6 +123,18 @@ async def disconnect_device(udid: str):
     return {"status": "disconnected", "udid": udid}
 
 
+@router.get("/paired")
+async def list_paired_devices():
+    """iPhones this computer holds a pair record for (USB lockdown and/or
+    WiFi RemotePairing), with the name / connection types / last-used time
+    recorded when they connected."""
+    try:
+        connected = set(get_device_manager().connected_udids)
+    except Exception:
+        connected = set()
+    return {"devices": paired_devices.list_paired(connected)}
+
+
 @router.delete("/{udid}/pair")
 async def forget_device(udid: str):
     """Forget a paired device — disconnects it (if connected), tells the
@@ -143,6 +155,7 @@ async def forget_device(udid: str):
             "Could not forget the device. Connect it via USB and unlock it, "
             "then retry.",
         )
+    known_devices.remove(udid)
     return {
         "status": result.status,
         "udid": udid,

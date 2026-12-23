@@ -222,6 +222,9 @@ async def lifespan(application: FastAPI):
     # startup auto-connect below routes through it instead of duplicating
     # the broadcast logic inline.
     connection_state.install_ws_observer()
+    # Remember every device that connects, for the paired-devices list.
+    from services import known_devices
+    connection_state.store.subscribe(known_devices.connection_observer)
 
     # ── Startup ──
     # Create ~/.geomirage before anything tries to write inside it

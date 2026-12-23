@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, PlugZap, Power, RotateCcw, Shield, Trash2 } from 'lucide-react'
+import { Loader2, PlugZap, Power, RotateCcw, Shield, Trash2, Usb, Wifi, X } from 'lucide-react'
 import { useDeviceContext } from '../../contexts/DeviceContext'
 import { useToastContext } from '../../contexts/ToastContext'
 import { useT } from '../../i18n'
-import { revealDeveloperMode, wifiRepair } from '../../services/api'
+import { listPairedDevices, revealDeveloperMode, wifiRepair, type PairedDevice } from '../../services/api'
+import { forgetWifiByName } from '../../lib/recentWifi'
 import { ICON_SIZE } from '../../lib/icons'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import { DeviceAvatar, DeviceInfoColumn, getDeviceMeta } from './deviceRowParts'
@@ -31,6 +32,15 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
 
   const [forgetUdid, setForgetUdid] = useState<string | null>(null)
   const [forgetting, setForgetting] = useState(false)
+
+  // Every iPhone this computer is paired with, connected or not.
+  const [paired, setPaired] = useState<PairedDevice[]>([])
+  const refreshPaired = useCallback(() => {
+    listPairedDevices()
+      .then((r) => setPaired(r.devices))
+      .catch(() => setPaired([]))
+  }, [])
+  useEffect(() => { refreshPaired() }, [refreshPaired, device.devices])
 
   const [showRepairConfirm, setShowRepairConfirm] = useState(false)
   const [repairState, setRepairState] = useState<RepairState>('idle')
@@ -88,15 +98,20 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
     setForgetting(true)
     try {
       await device.forget(forgetUdid)
+      // Its remembered WiFi addresses go too, so it isn't offered again.
+      const name = paired.find((p) => p.udid === forgetUdid)?.name
+        ?? device.devices.find((d) => d.udid === forgetUdid)?.name
+      if (name) forgetWifiByName(name)
       showToast(t('device.forget_confirm_action'))
       setForgetUdid(null)
+      refreshPaired()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
       showToast(msg)
     } finally {
       setForgetting(false)
     }
-  }, [forgetUdid, device, showToast, t])
+  }, [forgetUdid, device, paired, refreshPaired, showToast, t])
 
   const handleRepair = useCallback(async () => {
     setRepairState('running')
@@ -227,6 +242,44 @@ export default function DeviceManageView({ onModalOpenChange }: DeviceManageView
           })
         )}
       </div>
+
+      {paired.length > 0 && (
+        <div className="border-t border-[var(--color-border-subtle)] px-3 py-2.5 flex flex-col gap-1">
+          <span className="text-[10.5px] font-semibold text-[var(--color-text-2)]">{t('device.paired_title')}</span>
+          {paired.map((p) => (
+            <div key={p.udid} className="flex items-center gap-2 py-0.5">
+              <div className="flex-1 min-w-0 flex flex-col">
+                <span className="truncate text-[11px] text-[var(--color-text-1)]">
+                  {p.name || `${p.udid.slice(0, 8)}…`}
+                  {p.connected && (
+                    <span className="ml-1.5 text-[9.5px] text-[var(--color-accent-strong)]">{t('device.paired_connected')}</span>
+                  )}
+                </span>
+                <span className="flex items-center gap-1.5 text-[10px] text-[var(--color-text-3)]">
+                  {(p.has_usb_record || p.connection_types.includes('USB')) && (
+                    <span className="inline-flex items-center gap-0.5"><Usb width={10} height={10} />USB</span>
+                  )}
+                  {(p.has_wifi_record || p.connection_types.includes('WIFI')) && (
+                    <span className="inline-flex items-center gap-0.5"><Wifi width={10} height={10} />WiFi</span>
+                  )}
+                  {p.last_used && (
+                    <span>{t('device.paired_last_used', { date: new Date(p.last_used).toLocaleDateString() })}</span>
+                  )}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setForgetUdid(p.udid)}
+                title={t('device.paired_unpair')}
+                aria-label={t('device.paired_unpair')}
+                className="w-6 h-6 grid place-items-center rounded-md text-[var(--color-text-3)] hover:text-[var(--color-error-text)] hover:bg-[var(--color-danger-dim)]"
+              >
+                <X width={12} height={12} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="border-t border-[var(--color-border-subtle)] px-3 py-3 flex flex-col gap-2">
         <button

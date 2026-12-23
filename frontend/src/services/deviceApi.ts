@@ -58,3 +58,33 @@ export const revealDeveloperMode = (udid: string) =>
     'POST',
     `/api/device/${encodeURIComponent(udid)}/amfi/reveal-developer-mode`,
   )
+
+export interface PairedDevice {
+  udid: string
+  name: string
+  ios_version: string
+  /** 'USB' | 'WIFI' — how this computer has connected to it before. */
+  connection_types: string[]
+  /** ISO time of the last connection, null when never seen connecting. */
+  last_used: string | null
+  has_usb_record: boolean
+  has_wifi_record: boolean
+  connected: boolean
+}
+export const listPairedDevices = () =>
+  request<{ devices: PairedDevice[] }>('GET', '/api/device/paired')
+
+/** This computer's IPv4 and its /24 — the key recent WiFi IPs are kept under. */
+export const wifiNetwork = () =>
+  request<{ ip: string | null; network: string | null }>('GET', '/api/device/wifi/network')
+
+export type WifiCheckId = 'local_network' | 'admin' | 'pair_record' | 'mdns' | 'target_ip' | 'same_subnet' | 'reachable'
+export interface WifiCheck {
+  id: WifiCheckId
+  status: 'ok' | 'warn' | 'fail' | 'skip'
+  detail: string
+}
+export const wifiDiagnose = (ip?: string, port?: number) =>
+  request<{ checks: WifiCheck[]; local_ip: string | null; target_ip?: string | null }>(
+    'POST', '/api/device/wifi/diagnose', { ip: ip || null, port: port || null },
+  )
