@@ -25,7 +25,7 @@ const GlassIconButton = forwardRef<HTMLButtonElement, GlassIconButtonProps>(
         title={label}
         aria-label={label}
         className={[
-          'w-[34px] h-[34px] rounded-[10px] grid place-items-center',
+          'w-[34px] h-[34px] rounded-md grid place-items-center',
           'text-[var(--color-text-2)] hover:text-[var(--color-text-1)]',
           'bg-white/[0.04] hover:bg-white/[0.08]',
           'border border-[var(--color-border)]',

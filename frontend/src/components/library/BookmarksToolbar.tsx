@@ -240,11 +240,11 @@ function SortChip({ active, onClick, icon, label }: SortChipProps) {
       className="inline-flex items-center gap-1"
       style={{
         padding: '2px 8px',
-        borderRadius: 999,
+        borderRadius: 'var(--radius-full)',
         border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
         background: active ? 'color-mix(in srgb, var(--color-accent) 20%, transparent)' : 'transparent',
         color: active ? 'var(--color-text-1)' : 'var(--color-text-3)',
-        fontSize: 10.5,
+        fontSize: 11,
         cursor: 'pointer',
         transition: 'all var(--duration-fast, 150ms) ease',
       }}

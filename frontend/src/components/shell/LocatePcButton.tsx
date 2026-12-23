@@ -40,7 +40,7 @@ function errorLabelKey(code: PcLocationErrorCode): string {
 }
 
 const PRIMARY_BTN = [
-  'w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg',
+  'w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-md',
   'text-[13px] font-semibold cursor-pointer',
   'bg-[var(--color-accent)] text-[var(--color-surface-0)]',
   'hover:opacity-90 transition-opacity',
@@ -48,7 +48,7 @@ const PRIMARY_BTN = [
 ].join(' ')
 
 const SECONDARY_BTN = [
-  'w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg',
+  'w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-md',
   'text-[13px] font-medium cursor-pointer',
   'border border-[var(--color-border)] text-[var(--color-text-2)]',
   'hover:bg-[var(--color-surface-hover)] hover:border-[var(--color-border-strong)] transition-colors',
@@ -189,11 +189,11 @@ export default function LocatePcButton({ onFlyToCoordinate, onPcLocated }: Locat
           role="dialog"
           aria-label={label}
           data-fc="popover.locate-pc"
-          className="surface-popup fixed z-[var(--z-dropdown)] overflow-hidden rounded-2xl anim-scale-in-tl text-[var(--color-text-1)]"
+          className="surface-popup fixed z-[var(--z-dropdown)] overflow-hidden rounded-lg anim-scale-in-tl text-[var(--color-text-1)]"
           style={posStyle}
         >
           <div className="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-3)]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-text-3)]">
               <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
               {t('locate.section')}
             </span>
@@ -211,7 +211,7 @@ export default function LocatePcButton({ onFlyToCoordinate, onPcLocated }: Locat
             {/* Error (takes precedence over a stale fix) */}
             {error && (
               <>
-                <div className="flex items-start gap-2 px-2.5 py-2 mb-2.5 rounded-lg bg-[var(--color-danger-dim)] border border-[var(--color-danger)]/30 text-[12px] leading-snug text-[var(--color-danger-text)]">
+                <div className="flex items-start gap-2 px-2.5 py-2 mb-2.5 rounded-md bg-[var(--color-danger-dim)] border border-[var(--color-danger)]/30 text-[12px] leading-snug text-[var(--color-danger-text)]">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     {t(errorLabelKey(error.code) as Parameters<typeof t>[0])}
@@ -230,7 +230,7 @@ export default function LocatePcButton({ onFlyToCoordinate, onPcLocated }: Locat
             {/* Idle — nothing fetched, no error */}
             {!loading && !error && !coord && (
               <>
-                <p className="text-[11.5px] leading-snug text-[var(--color-text-3)] mb-3">{t('locate.popover_hint')}</p>
+                <p className="text-[12px] leading-snug text-[var(--color-text-3)] mb-3">{t('locate.popover_hint')}</p>
                 <button type="button" className={PRIMARY_BTN} onClick={() => { void request() }}>
                   <Locate className="w-[15px] h-[15px]" aria-hidden="true" />
                   {t('locate.fetch')}
@@ -241,7 +241,7 @@ export default function LocatePcButton({ onFlyToCoordinate, onPcLocated }: Locat
             {/* Ready / refreshing — a fix is available */}
             {!error && coord && (
               <>
-                <div className="flex items-center gap-2 px-2.5 h-9 mb-2.5 rounded-lg bg-[var(--color-surface-ghost)] border border-[var(--color-border-subtle)]">
+                <div className="flex items-center gap-2 px-2.5 h-9 mb-2.5 rounded-md bg-[var(--color-surface-ghost)] border border-[var(--color-border-subtle)]">
                   <span className={['text-[12px]', isRefreshing ? 'text-[var(--color-text-3)]' : 'text-[var(--color-text-2)]'].join(' ')}>
                     {isRefreshing
                       ? t('locate.loading')
@@ -253,14 +253,14 @@ export default function LocatePcButton({ onFlyToCoordinate, onPcLocated }: Locat
                     disabled={isRefreshing}
                     title={t('locate.refresh')}
                     aria-label={t('locate.refresh')}
-                    className="ml-auto w-7 h-7 grid place-items-center rounded-md text-[var(--color-text-2)] hover:text-[var(--color-accent-strong)] hover:bg-[var(--color-accent-dim)] transition-colors cursor-pointer disabled:cursor-default"
+                    className="ml-auto w-7 h-7 grid place-items-center rounded-sm text-[var(--color-text-2)] hover:text-[var(--color-accent-strong)] hover:bg-[var(--color-accent-dim)] transition-colors cursor-pointer disabled:cursor-default"
                   >
                     <RefreshCw className={['w-[15px] h-[15px]', isRefreshing ? 'animate-spin' : ''].join(' ')} aria-hidden="true" />
                   </button>
                 </div>
 
                 {coord.accuracy > POOR_ACCURACY_M && (
-                  <div className="flex items-start gap-1.5 px-2.5 py-2 mb-2.5 rounded-lg bg-[var(--color-warning-dim)] border border-[var(--color-warning)]/30 text-[11px] leading-snug text-[var(--color-warning-text)]">
+                  <div className="flex items-start gap-1.5 px-2.5 py-2 mb-2.5 rounded-md bg-[var(--color-warning-dim)] border border-[var(--color-warning)]/30 text-[11px] leading-snug text-[var(--color-warning-text)]">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden="true" />
                     {t('locate.poor_accuracy')}
                   </div>

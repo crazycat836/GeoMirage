@@ -24,7 +24,7 @@ export default function DdiMountingOverlay({ stage, afterDownload, takingLong, o
       aria-live="polite"
       className="absolute inset-0 z-[var(--z-overlay)] bg-[rgba(20,22,32,0.85)] backdrop-blur-[3px] flex items-center justify-center"
     >
-      <div className="surface-popup rounded-2xl px-7 py-5 max-w-[420px] text-center">
+      <div className="surface-popup rounded-lg px-7 py-5 max-w-[420px] text-center">
         <svg
           width="32" height="32" viewBox="0 0 24 24" fill="none"
           stroke="#a78bfa" strokeWidth="2"
@@ -52,7 +52,7 @@ export default function DdiMountingOverlay({ stage, afterDownload, takingLong, o
             <button
               type="button"
               onClick={onCancel}
-              className="mt-3 inline-flex items-center justify-center h-8 px-4 rounded-lg text-[12px] font-medium text-[var(--color-text-2)] hover:text-[var(--color-text-1)] cursor-pointer transition-colors"
+              className="mt-3 inline-flex items-center justify-center h-8 px-4 rounded-md text-[12px] font-medium text-[var(--color-text-2)] hover:text-[var(--color-text-1)] cursor-pointer transition-colors"
               style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid var(--color-border)' }}
             >
               {t('ddi.cancel')}

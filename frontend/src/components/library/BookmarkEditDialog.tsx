@@ -265,7 +265,7 @@ export default function BookmarkEditDialog(props: Props) {
               <Crosshair width={ICON_SIZE.sm} height={ICON_SIZE.sm} className="text-[var(--color-text-3)]" />
               <span>{t('bm.use_current_position')}</span>
               {!currentPosition && (
-                <span className="text-[10px] text-[var(--color-danger-text)] ml-auto">
+                <span className="text-[11px] text-[var(--color-danger-text)] ml-auto">
                   {t('bm.no_position')}
                 </span>
               )}

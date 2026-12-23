@@ -70,7 +70,7 @@ export default class ErrorBoundary extends React.Component<
         <div
           className="surface-popup"
           style={{
-            borderRadius: 'var(--radius-lg, 12px)',
+            borderRadius: 'var(--radius-lg, 16px)',
             padding: 24,
             maxWidth: 420,
             width: '100%',

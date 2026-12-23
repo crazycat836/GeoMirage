@@ -172,7 +172,7 @@ export default function KebabMenu({
                 <div
                   key={item.id}
                   role="presentation"
-                  className="px-3 py-1 text-[10px] uppercase tracking-wider text-[var(--color-text-3)] opacity-70"
+                  className="px-3 py-1 text-[11px] text-[var(--color-text-3)] opacity-70"
                 >
                   {item.label}
                 </div>

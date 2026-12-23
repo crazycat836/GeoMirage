@@ -65,7 +65,7 @@ export default function RouteCategoryManagerDialog(props: RouteCategoryManagerDi
   return (
     <>
       <Modal open={open} onClose={onClose} title={t('panel.route_category_manage')} dataFc="modal.route-category-manager">
-        <div className="flex flex-col gap-3 p-4 min-w-[320px]">
+        <div className="flex flex-col gap-3 min-w-[320px]">
           {/* New category form */}
           <div className="flex items-center gap-2">
             <input
@@ -80,7 +80,7 @@ export default function RouteCategoryManagerDialog(props: RouteCategoryManagerDi
             />
             <input
               type="color"
-              className="w-8 h-8 rounded border border-[var(--color-border)] cursor-pointer"
+              className="w-8 h-8 rounded-md border border-[var(--color-border)] cursor-pointer"
               value={newColor}
               onChange={(e) => setNewColor(e.target.value)}
               aria-label={t('generic.color')}
@@ -189,7 +189,7 @@ function SortableCategoryRow(props: SortableCategoryRowProps) {
       </button>
       <input
         type="color"
-        className="w-6 h-6 rounded border border-[var(--color-border)] cursor-pointer"
+        className="w-6 h-6 rounded-sm border border-[var(--color-border)] cursor-pointer"
         value={category.color}
         onChange={(e) => onRecolor(e.target.value)}
         aria-label={t('generic.color')}

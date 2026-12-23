@@ -70,10 +70,25 @@ describe('style lint', () => {
     expect(undefinedVars).toEqual([])
   })
 
-  it('type stays inside the design scale: weight <= 600, no whole-pixel font size below --text-2xs (10px)', () => {
+  it('type stays inside the design scale: weight <= 600, sizes 11 / 12 / 13 / 16 / 20px only (DESIGN.md §3)', () => {
     const css = walk(SRC, ['.css'])
-    const re = /font-weight:\s*[7-9]00|fontWeight:\s*['"]?[7-9]00|\bfont-(bold|extrabold|black)\b|font-size:\s*[0-9](\.\d+)?px|fontSize:\s*[0-9](\.\d+)?\b|text-\[[0-9]px\]/
-    expect(scan([...TSX, ...css], re)).toEqual([])
+    const weight = /font-weight:\s*[7-9]00|fontWeight:\s*['"]?[7-9]00|\bfont-(bold|extrabold|black)\b/
+    expect(scan([...TSX, ...css], weight)).toEqual([])
+    const size = /(?:font-size:\s*|fontSize:\s*['"]?|text-\[)(?!(?:11|12|13|16|20)(?:px)?\b(?!\.))[\d.]+/
+    expect(scan([...TSX, ...css], size)).toEqual([])
+    const named = /(?<![\w-])text-(2xs|md|[2-9]xl)(?![\w-])/
+    expect(scan(TSX, named)).toEqual([])
+  })
+
+  it('corners stay inside the design scale: rounded-sm / md / lg / full only (DESIGN.md §5)', () => {
+    // Tailwind's other steps are switched off in tokens.css, so a leftover
+    // `rounded-xl` would silently render square corners. `rounded-[2px]` is
+    // for flag images, too small for the 6px step.
+    const named = /(?<![\w-])rounded(?![\w-])(?=[^:]*["'`])|(?<![\w-])rounded-(xs|xl|[2-9]xl|none|\[(?!2px\]))/
+    expect(scan(walk(join(SRC, 'components'), ['.tsx']), named)).toEqual([])
+    const css = walk(SRC, ['.css'])
+    expect(scan(css, /border-radius:\s*(?!2px|50%)[\d.]/)).toEqual([])
+    expect(scan(TSX, /borderRadius:\s*['"]?(?!50%)\d/)).toEqual([])
   })
 
   it('components/**/*.tsx add no new hard-coded colours (DESIGN.md §10: use tokens)', () => {
@@ -84,25 +99,15 @@ describe('style lint', () => {
     // keep a literal; everything else here is debt.
     const BASELINE: Record<string, number> = {
       'components/ErrorBoundary.tsx': 3,
-      'components/JoystickPad.tsx': 8,
-      'components/WaypointChain.tsx': 2,
+      'components/JoystickPad.tsx': 4,
       'components/device/DeviceAddView.tsx': 1,
       'components/device/DeviceListView.tsx': 1,
       'components/device/deviceRowParts.tsx': 2,
       'components/library/BookmarkRow.tsx': 4,
       'components/library/BookmarksFooter.tsx': 1,
-      'components/shell/BottomDock.tsx': 5,
-      'components/shell/BottomModeBar.tsx': 2,
       'components/shell/DdiMountingOverlay.tsx': 3,
       'components/shell/DeviceLostBanner.tsx': 1,
       'components/shell/Drawer.tsx': 5,
-      'components/shell/MiniStatusBar.tsx': 2,
-      'components/shell/SettingsMenu.tsx': 1,
-      'components/shell/dock/ActionGroup.tsx': 2,
-      'components/shell/dock/DockRouteCard.tsx': 1,
-      'components/shell/dock/ModeStatsCard.tsx': 4,
-      'components/shell/dock/SpeedToggle.tsx': 2,
-      'components/shell/dock/WaypointList.tsx': 2,
     }
     const re = /#[0-9a-fA-F]{3,8}\b|rgba?\(/
     const components = walk(join(SRC, 'components'), ['.tsx'])

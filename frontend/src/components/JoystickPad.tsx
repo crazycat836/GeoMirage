@@ -1,18 +1,19 @@
 import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react';
-import { useT } from '../i18n';
+import { useT, type StringKey } from '../i18n';
 import { hasOpenLayer } from '../hooks/useModalDismiss';
 
 interface JoystickPadProps {
-  direction: number;
-  intensity: number;
   onMove: (direction: number, intensity: number) => void;
   onRelease: () => void;
   /** Outer pad diameter in pixels. Default 84 matches the dock-meta slot;
-   *  callers wanting a larger overlay can pass e.g. 140. */
+   *  callers wanting a larger overlay can pass e.g. 140. The compass
+   *  labels add LABEL_GUTTER px on each side. */
   size?: number;
 }
 
 const DEFAULT_SIZE = 84;
+const LABEL_GUTTER = 21;
+const LABEL_OFFSET = 13;
 // Exponential-smoothing time constant for the visual handle. 40 ms gives a
 // noticeably-smooth glide on keyboard/diagonal input without feeling sluggish
 // under mouse drag (where the target updates per pointermove and so the
@@ -40,9 +41,18 @@ function shouldIgnoreJoystickKey(e: KeyboardEvent): boolean {
   return tgt.closest(KEY_OWNING_ROLES) != null;
 }
 
+const COMPASS_KEYS: readonly StringKey[] = [
+  'joy.north', 'joy.northeast', 'joy.east', 'joy.southeast',
+  'joy.south', 'joy.southwest', 'joy.west', 'joy.northwest',
+];
+
+/** Label key for a compass heading in degrees (0 = N, 90 = E). */
+export function compassLabelKey(deg: number): StringKey {
+  const d = ((deg % 360) + 360) % 360;
+  return COMPASS_KEYS[Math.round(d / 45) % 8];
+}
+
 function JoystickPad({
-  direction,
-  intensity,
   onMove,
   onRelease,
   size = DEFAULT_SIZE,
@@ -66,8 +76,7 @@ function JoystickPad({
       padRadius: padR,
       handleRadius: handleR,
       maxDistance: padR - handleR,
-      // Frame leaves 25 px on each side for the compass labels around the pad.
-      frameSize: size + 50,
+      frameSize: size + LABEL_GUTTER * 2,
     };
   }, [size]);
 
@@ -115,19 +124,6 @@ function JoystickPad({
       }
     };
   }, []);
-
-  const getDirectionLabel = (deg: number): string => {
-    // deg is compass degrees: 0=N, 90=E, 180=S, 270=W
-    const d = ((deg % 360) + 360) % 360;
-    if (d >= 337.5 || d < 22.5) return t('joy.north');
-    if (d >= 22.5 && d < 67.5) return t('joy.northeast');
-    if (d >= 67.5 && d < 112.5) return t('joy.east');
-    if (d >= 112.5 && d < 157.5) return t('joy.southeast');
-    if (d >= 157.5 && d < 202.5) return t('joy.south');
-    if (d >= 202.5 && d < 247.5) return t('joy.southwest');
-    if (d >= 247.5 && d < 292.5) return t('joy.west');
-    return t('joy.northwest');
-  };
 
   const calcFromEvent = useCallback(
     (clientX: number, clientY: number) => {
@@ -304,10 +300,10 @@ function JoystickPad({
 
   // Compass direction labels around the pad.
   const arrows = [
-    { deg: 0, label: t('joy.east'), x: padRadius + 20, y: 0 },
-    { deg: 90, label: t('joy.north'), x: 0, y: -(padRadius + 20) },
-    { deg: 180, label: t('joy.west'), x: -(padRadius + 20), y: 0 },
-    { deg: 270, label: t('joy.south'), x: 0, y: padRadius + 20 },
+    { deg: 0, label: t('joy.east'), x: padRadius + LABEL_OFFSET, y: 0 },
+    { deg: 90, label: t('joy.north'), x: 0, y: -(padRadius + LABEL_OFFSET) },
+    { deg: 180, label: t('joy.west'), x: -(padRadius + LABEL_OFFSET), y: 0 },
+    { deg: 270, label: t('joy.south'), x: 0, y: padRadius + LABEL_OFFSET },
   ];
 
   return (
@@ -342,8 +338,7 @@ function JoystickPad({
               top: `calc(50% + ${a.y}px)`,
               transform: 'translate(-50%, -50%)',
               fontSize: 11,
-              fontWeight: 600,
-              color: 'rgba(255,255,255,0.5)',
+              color: 'var(--color-text-3)',
             }}
           >
             {a.label}
@@ -352,7 +347,7 @@ function JoystickPad({
 
         <div
           ref={padRef}
-          className="joystick-pad glass-pill-medium"
+          className="joystick-pad"
           style={{
             width: padRadius * 2,
             height: padRadius * 2,
@@ -383,36 +378,14 @@ function JoystickPad({
               width: handleRadius * 2,
               height: handleRadius * 2,
               borderRadius: '50%',
-              background: dragging
-                ? 'radial-gradient(circle, var(--color-accent-hover) 0%, var(--color-accent) 100%)'
-                : 'radial-gradient(circle, #888 0%, #555 100%)',
-              border: '2px solid rgba(255,255,255,0.3)',
+              background: dragging ? 'var(--color-accent)' : 'var(--color-accent-strong)',
               position: 'absolute',
               left: padRadius - handleRadius + visualPos.x,
               top: padRadius - handleRadius + visualPos.y,
               pointerEvents: 'none',
-              boxShadow: dragging ? '0 0 12px var(--color-accent-glow)' : '0 2px 6px rgba(0,0,0,0.3)',
             }}
           />
         </div>
-      </div>
-
-      <div
-        className="glass-chip"
-        style={{
-          marginTop: 8,
-          textAlign: 'center',
-          fontSize: 12,
-          padding: '4px 12px',
-        }}
-      >
-        {intensity > 0.01 ? (
-          <>
-            {getDirectionLabel(direction)} | {(intensity * 100).toFixed(0)}%
-          </>
-        ) : (
-          t('joy.drag_or_keys')
-        )}
       </div>
     </div>
   );

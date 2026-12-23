@@ -114,7 +114,7 @@ export default function DevicesPopover({ anchor, onClose }: DevicesPopoverProps)
         <ChevronLeft className="w-3 h-3" />
         {t('device.popover_back')}
       </button>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-3)]">
+      <span className="text-[11px] font-semibold text-[var(--color-text-3)]">
         {title}
       </span>
     </div>
@@ -127,7 +127,7 @@ export default function DevicesPopover({ anchor, onClose }: DevicesPopoverProps)
       role="dialog"
       aria-modal="true"
       aria-label={t('device.popover_aria')}
-      className={['surface-popup', 'fixed z-[var(--z-dropdown)] overflow-hidden rounded-2xl', 'anim-scale-in-tl'].join(' ')}
+      className={['surface-popup', 'fixed z-[var(--z-dropdown)] overflow-hidden rounded-lg', 'anim-scale-in-tl'].join(' ')}
       style={{ width: POPOVER_WIDTH, left, top, transformOrigin: 'top right' }}
     >
       {view === 'list' && (

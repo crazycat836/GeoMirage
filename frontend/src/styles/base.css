@@ -91,7 +91,7 @@
     right: 0 !important;
     width: 100% !important;
     max-height: 50vh !important;
-    border-radius: 18px 18px 0 0 !important;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
   }
   .mode-toolbar-responsive {
     right: auto !important;
@@ -100,19 +100,13 @@
     left: 50% !important;
     transform: translateX(-50%) !important;
     flex-direction: row !important;
-    border-radius: 18px 18px 0 0 !important;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
   }
 }
 
 @media (max-width: 768px) {
   .joystick-pad { width: 120px; height: 120px; }
 }
-
-@media (max-width: 480px) {
-  .status-bar { font-size: 10px; gap: 8px; padding: 0 8px; }
-}
-
-
 
 /* ═══════════════════════════════════════════════════════════════
    Scrollbar utilities

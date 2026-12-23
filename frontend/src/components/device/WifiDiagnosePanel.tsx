@@ -81,22 +81,22 @@ export default function WifiDiagnosePanel({ ip, port }: WifiDiagnosePanelProps) 
       </button>
       {error && <p className="text-[11px] text-[var(--color-error-text)]">{error}</p>}
       {checks && (
-        <div className="flex flex-col gap-1 p-2 rounded-lg border border-[var(--color-border-subtle)] bg-white/[0.02]">
+        <div className="flex flex-col gap-1 p-2 rounded-md border border-[var(--color-border-subtle)] bg-white/[0.02]">
           {checks.map((c) => (
             <div key={c.id} className="flex items-start gap-1.5 text-[11px]">
               <StatusIcon status={c.status} />
               <div className="flex flex-col min-w-0">
                 <span className="text-[var(--color-text-1)]">
                   {t(LABEL[c.id])}
-                  {c.detail && <span className="ml-1 font-mono text-[10px] text-[var(--color-text-3)]">{c.detail}</span>}
+                  {c.detail && <span className="ml-1 font-mono text-[11px] text-[var(--color-text-3)]">{c.detail}</span>}
                 </span>
                 {(c.status === 'fail' || c.status === 'warn') && (
-                  <span className="text-[10.5px] text-[var(--color-text-3)] leading-[1.5]">{t(FIX[c.id])}</span>
+                  <span className="text-[11px] text-[var(--color-text-3)] leading-[1.5]">{t(FIX[c.id])}</span>
                 )}
               </div>
             </div>
           ))}
-          <button type="button" onClick={copy} className="action-btn text-[10.5px] self-end mt-1">
+          <button type="button" onClick={copy} className="action-btn text-[11px] self-end mt-1">
             <Copy width={11} height={11} />
             {t('wifi.diag_copy')}
           </button>

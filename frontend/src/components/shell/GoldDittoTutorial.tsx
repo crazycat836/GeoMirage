@@ -215,17 +215,17 @@ export default function GoldDittoTutorial({ open, onClose, onRestore, canRestore
       dataFc="modal.gold-ditto-tutorial"
       actions={
         <>
-          <button type="button" className="action-btn" onClick={() => go(-1)} disabled={index === 0}>
+          <button type="button" className="action-btn lg" onClick={() => go(-1)} disabled={index === 0}>
             <ChevronLeft width={14} height={14} />
             {t('settings.gold_ditto_prev')}
           </button>
           {index < last ? (
-            <button type="button" className="action-btn primary flex-1" onClick={() => go(1)}>
+            <button type="button" className="action-btn primary lg flex-1" onClick={() => go(1)}>
               {t('settings.gold_ditto_next')}
               <ChevronRight width={14} height={14} />
             </button>
           ) : (
-            <button type="button" className="action-btn primary flex-1" onClick={onClose}>
+            <button type="button" className="action-btn primary lg flex-1" onClick={onClose}>
               {t('settings.gold_ditto_done')}
             </button>
           )}
@@ -233,7 +233,7 @@ export default function GoldDittoTutorial({ open, onClose, onRestore, canRestore
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-[11px] text-[var(--color-text-3)]">{t('settings.gold_ditto_guided_help')}</p>
+        <p className="text-[12px] leading-relaxed text-[var(--color-text-2)]">{t('settings.gold_ditto_guided_help')}</p>
 
         {/* key restarts the animation from frame 0 on every page */}
         <div key={index} className="gdt-stage" aria-hidden="true">
@@ -250,7 +250,7 @@ export default function GoldDittoTutorial({ open, onClose, onRestore, canRestore
         {step.restore && (
           <button
             type="button"
-            className="action-btn primary text-[12px] self-start"
+            className="action-btn primary lg self-start"
             onClick={onRestore}
             disabled={!canRestore}
           >
@@ -260,7 +260,7 @@ export default function GoldDittoTutorial({ open, onClose, onRestore, canRestore
         )}
 
         {index === last && (
-          <p className="text-[11px] text-[var(--color-text-3)]">{t('settings.gold_ditto_cooldown_note')}</p>
+          <p className="text-[12px] leading-relaxed text-[var(--color-text-2)]">{t('settings.gold_ditto_cooldown_note')}</p>
         )}
 
         <div className="flex justify-center gap-1.5" role="tablist" aria-label={t('settings.gold_ditto_tutorial_title')}>

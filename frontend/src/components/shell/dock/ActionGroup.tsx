@@ -9,12 +9,12 @@ import type { StringKey } from '../../../i18n/strings'
 
 const MIN_WAYPOINTS_FOR_PATH = 2
 
-// Start / Stop / Pause / Resume / Move action cluster on the right of
-// the dock. Layout flips with mode + run-state:
-//   * Teleport — single "Move" (disabled without dest, or no device).
-//   * Running  — Pause/Resume + Stop.
-//   * Idle     — single "Start" (disabled until setup is valid, or no device).
-export default function ActionGroup({ fullWidth }: { fullWidth?: boolean } = {}) {
+// Start / Stop / Pause / Resume / Move at the right end of the dock's last
+// row. What shows depends on mode + run-state:
+//   * Teleport: single "Move" (disabled without dest, or no device).
+//   * Running:  Pause/Resume + Stop.
+//   * Idle:     single "Start" (disabled until setup is valid, or no device).
+export default function ActionGroup() {
   const t = useT()
   const {
     handleStart, handleStop, handlePause, handleResume, handleTeleport,
@@ -22,41 +22,37 @@ export default function ActionGroup({ fullWidth }: { fullWidth?: boolean } = {})
   const { mode, waypoints } = useSimState()
   const { isRunning, isPaused, destPos } = useSimDerived()
   const { canOperate } = useConnectionHealth()
-  const waypointCount = waypoints.length
-  const reason = blockReason(mode, destPos, waypointCount, canOperate)
+  const reason = blockReason(mode, destPos, waypoints.length, canOperate)
 
   if (mode === SimMode.Teleport) {
     return (
-      <div className={fullWidth ? 'flex flex-col gap-1.5' : 'flex gap-1.5'}>
-        <ActionBtn
-          tone="accent"
-          disabled={reason != null}
-          title={reason ? t(reason) : undefined}
-          onClick={() => { if (destPos) handleTeleport(destPos.lat, destPos.lng) }}
-          fullWidth={fullWidth}
-        >
-          <ArrowRight className="w-3 h-3" strokeWidth={3} />
-          {t('teleport.move')}
-        </ActionBtn>
-      </div>
+      <ActionBtn
+        tone="accent"
+        disabled={reason != null}
+        title={reason ? t(reason) : undefined}
+        onClick={() => { if (destPos) handleTeleport(destPos.lat, destPos.lng) }}
+      >
+        <ArrowRight className="w-3 h-3" strokeWidth={3} />
+        {t('teleport.move')}
+      </ActionBtn>
     )
   }
 
   if (isRunning) {
     return (
-      <div className="flex gap-1.5">
+      <div className="flex gap-2 shrink-0">
         {isPaused ? (
-          <ActionBtn tone="accent" onClick={handleResume} fullWidth={fullWidth}>
+          <ActionBtn tone="accent" half onClick={handleResume}>
             <Play className="w-3 h-3" fill="currentColor" />
             {t('generic.resume')}
           </ActionBtn>
         ) : (
-          <ActionBtn tone="ghost" onClick={handlePause} fullWidth={fullWidth}>
+          <ActionBtn tone="secondary" half onClick={handlePause}>
             <Pause className="w-3 h-3" fill="currentColor" />
             {t('generic.pause')}
           </ActionBtn>
         )}
-        <ActionBtn tone="danger" onClick={handleStop} fullWidth={fullWidth}>
+        <ActionBtn tone="danger" half onClick={handleStop}>
           <Square className="w-[10px] h-[10px]" fill="currentColor" />
           {t('generic.stop')}
         </ActionBtn>
@@ -64,20 +60,17 @@ export default function ActionGroup({ fullWidth }: { fullWidth?: boolean } = {})
     )
   }
 
-  // Idle — Start (disabled until setup is valid, or no device).
+  // Idle: Start (disabled until setup is valid, or no device).
   return (
-    <div className={fullWidth ? 'flex flex-col gap-1.5' : 'flex gap-1.5'}>
-      <ActionBtn
-        tone="accent"
-        disabled={reason != null}
-        title={reason ? t(reason) : undefined}
-        onClick={handleStart}
-        fullWidth={fullWidth}
-      >
-        <Play className="w-3 h-3" fill="currentColor" />
-        {t('generic.start')}
-      </ActionBtn>
-    </div>
+    <ActionBtn
+      tone="accent"
+      disabled={reason != null}
+      title={reason ? t(reason) : undefined}
+      onClick={handleStart}
+    >
+      <Play className="w-3 h-3" fill="currentColor" />
+      {t('generic.start')}
+    </ActionBtn>
   )
 }
 
@@ -102,25 +95,23 @@ function blockReason(
   return null
 }
 
+const TONE_CLASS = {
+  accent: 'bg-[var(--color-accent)] enabled:hover:bg-[var(--color-accent-hover)] text-[var(--color-surface-0)] border-transparent',
+  secondary: 'bg-[var(--color-surface-2)] enabled:hover:bg-[var(--color-surface-hover)] text-[var(--color-text-1)] border-[var(--color-border)]',
+  danger: 'bg-[var(--color-danger-dim)] enabled:hover:bg-[var(--color-danger-dim-hover)] text-[var(--color-danger-text)] border-transparent',
+} as const
+
 interface ActionBtnProps {
-  tone: 'accent' | 'danger' | 'ghost'
+  tone: keyof typeof TONE_CLASS
   onClick: () => void
   disabled?: boolean
   title?: string
-  fullWidth?: boolean
+  /** One of a pair (Pause + Stop) instead of the single main button. */
+  half?: boolean
   children: React.ReactNode
 }
 
-function ActionBtn({ tone, onClick, disabled, title, fullWidth, children }: ActionBtnProps) {
-  const palette = tone === 'danger'
-    ? { bg: 'var(--color-danger-dim)', border: '1px solid rgba(255,71,87,0.35)', color: 'var(--color-danger-text)', hover: 'rgba(255,71,87,0.22)' }
-    : tone === 'ghost'
-      ? { bg: 'var(--color-surface-ghost)', border: '1px solid var(--color-border)', color: 'var(--color-text-1)', hover: 'rgba(255,255,255,0.08)' }
-      : { bg: 'var(--color-accent)', border: 'none', color: 'var(--color-surface-0)', hover: 'var(--color-accent-hover)' }
-
-  // Hover lives in `.dock-action-btn:hover` (legacy.css), driven by the
-  // `--dock-bg` / `--dock-hover-bg` custom properties below — keeps tone
-  // palettes per-instance while keeping the hover transition in CSS.
+function ActionBtn({ tone, onClick, disabled, title, half, children }: ActionBtnProps) {
   return (
     <button
       type="button"
@@ -128,21 +119,15 @@ function ActionBtn({ tone, onClick, disabled, title, fullWidth, children }: Acti
       disabled={disabled}
       title={title}
       className={[
-        'dock-action-btn',
-        fullWidth ? 'w-full' : '',
-        'inline-flex items-center justify-center gap-2 h-11 px-[18px] rounded-xl',
+        half ? 'w-[110px]' : 'w-40',
+        'shrink-0 inline-flex items-center justify-center gap-2 h-10 rounded-md border',
         'text-[13px] font-semibold whitespace-nowrap',
-        'transition-[background,opacity,box-shadow] duration-150 cursor-pointer',
-        'disabled:opacity-40 disabled:cursor-not-allowed',
+        'transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] focus-visible:outline-offset-2',
+        disabled
+          ? 'bg-[var(--color-surface-3)] text-[var(--color-text-3)] border-transparent'
+          : TONE_CLASS[tone],
       ].join(' ')}
-      style={{
-        ['--dock-bg' as string]: palette.bg,
-        ['--dock-hover-bg' as string]: palette.hover,
-        border: palette.border,
-        color: palette.color,
-        boxShadow: tone === 'accent' && !disabled ? 'var(--shadow-glow)' : undefined,
-      } as React.CSSProperties}
     >
       {children}
     </button>

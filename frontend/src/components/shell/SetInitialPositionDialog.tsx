@@ -132,13 +132,13 @@ export default function SetInitialPositionDialog({
       dataFc="modal.set-initial-position"
       surfaceClass="surface-popup"
       dialogClassName="text-[var(--color-text-1)]"
-      dialogStyle={{ width: 360, padding: 24, borderRadius: 16 }}
+      dialogStyle={{ width: 360, padding: 16 }}
       actions={
         <>
           <button
             onClick={onClose}
             disabled={busy}
-            className="px-4 py-1.5 text-xs rounded-lg border border-[var(--color-border)] text-[var(--color-text-3)] hover:bg-white/5 transition-colors cursor-pointer"
+            className="px-4 py-1.5 text-xs rounded-md border border-[var(--color-border)] text-[var(--color-text-3)] hover:bg-white/5 transition-colors cursor-pointer"
           >
             {t('generic.cancel')}
           </button>
@@ -146,8 +146,8 @@ export default function SetInitialPositionDialog({
             onClick={handleSave}
             disabled={busy}
             className={[
-              'px-4 py-1.5 text-xs font-semibold rounded-lg cursor-pointer',
-              'bg-[var(--color-accent)] text-white',
+              'px-4 py-1.5 text-xs font-semibold rounded-md cursor-pointer',
+              'bg-[var(--color-accent)] text-[var(--color-surface-0)]',
               'hover:opacity-90 transition-opacity',
               busy ? 'opacity-60' : '',
             ].join(' ')}
@@ -157,7 +157,7 @@ export default function SetInitialPositionDialog({
         </>
       }
     >
-      <h3 id="set-initial-position-title" className="text-[15px] font-semibold mb-2">
+      <h3 id="set-initial-position-title" className="text-[16px] font-semibold mb-2">
         {t('status.set_initial')}
       </h3>
       <p className="text-xs text-[var(--color-text-3)] mb-4 leading-relaxed">
@@ -174,7 +174,7 @@ export default function SetInitialPositionDialog({
           autoFocus
           placeholder={t('settings.lat_placeholder')}
           className={[
-            'flex-1 px-3 py-2 rounded-lg font-mono text-sm',
+            'flex-1 px-3 py-2 rounded-md font-mono text-sm',
             'bg-black/30 border border-[var(--color-border)]',
             'text-[var(--color-text-1)] outline-none',
             'focus:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors',
@@ -189,7 +189,7 @@ export default function SetInitialPositionDialog({
           }}
           placeholder={t('settings.lng_placeholder')}
           className={[
-            'flex-1 px-3 py-2 rounded-lg font-mono text-sm',
+            'flex-1 px-3 py-2 rounded-md font-mono text-sm',
             'bg-black/30 border border-[var(--color-border)]',
             'text-[var(--color-text-1)] outline-none',
             'focus:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors',

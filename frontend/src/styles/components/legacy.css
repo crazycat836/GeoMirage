@@ -45,12 +45,11 @@
   width: 100%;
   text-align: left;
 }
-.context-menu-item:hover { background: var(--color-accent-dim); color: var(--color-accent-strong); }
+.context-menu-item:hover { background: var(--color-surface-hover); }
 .context-menu-item:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;
-  background: var(--color-accent-dim);
-  color: var(--color-accent-strong);
+  background: var(--color-surface-hover);
 }
 .context-menu-item svg { flex-shrink: 0; opacity: 0.7; }
 .context-menu-item:hover svg, .context-menu-item:focus-visible svg { opacity: 1; }
@@ -76,7 +75,18 @@
 }
 .action-btn:hover { background: var(--color-surface-hover); color: var(--color-text-1); border-color: var(--color-border-strong); }
 .action-btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 80ms; }
-.action-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+/* Disabled is a flat grey, never a faded accent. */
+.action-btn:disabled,
+.action-btn.primary:disabled {
+  background: var(--color-surface-3);
+  border-color: transparent;
+  color: var(--color-text-3);
+  cursor: not-allowed;
+  transform: none;
+}
+/* Dialog footers and other main-size buttons. */
+.action-btn.lg { min-height: var(--control-md); padding: 0 16px; font-size: var(--text-base); }
+.action-btn.sm { min-height: var(--control-sm); padding: 0 12px; }
 .action-btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -85,64 +95,30 @@
 
 .action-btn.primary {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-surface-0);
   border-color: var(--color-accent);
-  box-shadow: var(--shadow-glow);
+  font-weight: 600;
 }
 .action-btn.primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
-  box-shadow: 0 8px 24px rgba(167, 139, 250, 0.4);
+  color: var(--color-surface-0);
 }
-.action-btn.danger { background: var(--color-danger-dim); color: var(--color-danger); border-color: rgba(255, 71, 87, 0.3); }
+.action-btn.danger { background: var(--color-danger-dim); color: var(--color-danger-text); border-color: transparent; }
 .action-btn.danger:hover:not(:disabled) { background: rgba(255, 71, 87, 0.25); border-color: rgba(255, 71, 87, 0.5); }
 .action-btn.success { background: var(--color-success-dim); color: var(--color-success); border-color: rgba(78, 205, 196, 0.3); }
 .action-btn.success:hover:not(:disabled) { background: rgba(78, 205, 196, 0.25); border-color: rgba(78, 205, 196, 0.5); }
 .action-btn.warning { background: var(--color-warning-dim); color: var(--color-warning); border-color: rgba(255, 217, 61, 0.3); }
 .action-btn.warning:hover:not(:disabled) { background: rgba(255, 217, 61, 0.25); border-color: rgba(255, 217, 61, 0.5); }
 
-/* ── Dock action button ─────────────────────────────────────
-   BottomDock's per-tone action buttons. Tone-specific colours
-   are passed in via the `--dock-bg` / `--dock-hover-bg` CSS
-   custom properties so the hover transition can live in CSS
-   instead of JS mouse-enter/leave handlers that clobber the
-   `:hover` rule with inline `style.background`. */
-.dock-action-btn {
-  background: var(--dock-bg);
-}
-.dock-action-btn:hover:not(:disabled) {
-  background: var(--dock-hover-bg);
-}
-
-/* ── ETA bar ────────────────────────────────────────────────── */
-/* Per DESIGN.md §1 no backdrop-filter on full-width bars over the map;
-   solid high-alpha fill avoids the Chrome GPU tile-boundary seam. */
-.eta-bar {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  z-index: var(--z-bar);
-  background: rgba(26, 29, 39, 0.96);
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--color-text-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
 /* ── Joystick ───────────────────────────────────────────────── */
 .joystick-pad {
   width: 140px; height: 140px;
   border-radius: 50%;
-  /* ≤256px element — blur is permitted by DESIGN.md §1, but the live
-     joystick uses inline JSX styles anyway; keep the legacy class as a
-     solid fill for parity. */
-  background: rgba(26, 29, 39, 0.94);
-  border: 2px solid var(--color-border);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
   position: relative;
   cursor: grab;
-  box-shadow: var(--shadow-lg);
   touch-action: none;
 }
 .joystick-pad:active { cursor: grabbing; }
@@ -150,24 +126,6 @@
   border-radius: 50%;
   position: absolute;
   pointer-events: none;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-}
-
-/* ── Status bar ─────────────────────────────────────────────── */
-.status-bar {
-  min-height: 32px;
-  background: var(--color-surface-1);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 4px 12px;
-  column-gap: 12px;
-  row-gap: 4px;
-  font-size: 11px;
-  color: var(--color-text-3);
-  z-index: var(--z-bar);
-  flex-shrink: 0;
 }
 
 /* ── Toast / notification pill ───────────────────────────────

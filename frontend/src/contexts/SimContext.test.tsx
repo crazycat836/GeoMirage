@@ -34,6 +34,7 @@ vi.mock('./WebSocketContext', () => ({
 vi.mock('./SimSettingsContext', async () => {
   const { DEFAULT_FLOWER_SETTINGS } = await import('../lib/flower')
   return {
+    JOYSTICK_SENSITIVITY_DEFAULT: 3,
     useSimSettings: () => ({
       randomWalkRadius: 500,
       wpGenRadius: 300,

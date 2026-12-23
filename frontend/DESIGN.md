@@ -4,7 +4,7 @@
 
 GeoMirage is a dark-mode-native desktop tool UI built for an Electron + React + Leaflet map application. The canvas is a near-black surface (`#0a0a0c`) designed to let the map take visual priority while floating control panels, toolbars, and status indicators sit on top as translucent overlays. The overall feel is a compact, tool-dense cockpit — closer to a desktop IDE sidebar than a marketing page.
 
-The design language draws from iOS-style segmented controls (`.seg-*` system) layered on dark surfaces, with solid high-alpha dark panels floating over the map. Information density is high: body text defaults to 13px, and most UI operates in the 11–13px range with weight shifts (500 → 600) providing hierarchy rather than size contrast.
+The design language is a few plain dark panels floating over the map, with one violet main action per panel. Information density is high: body text is 13px, and most UI operates in the 11–13px range with weight shifts (500 → 600) providing hierarchy rather than size contrast.
 
 > **Note on glass surfaces.** The primary floating chrome (`.glass-pill`, `.glass-panel`, variants) is rendered as solid `rgba(19, 20, 22, 0.92–0.94)` dark fills rather than `backdrop-filter: blur()`. Chromium has a fundamental tile-boundary artifact when sampling a tiled backdrop (the Leaflet map) through a blur kernel on elements wider than ~256px: adjacent GPU compositor tiles resolve the filter with slightly different precision, producing a visible vertical color seam across every wide surface (SearchBar, BottomDock, BottomModeBar). None of the standard workarounds (`saturate()` removal, `clip-path`, layer promotion via `translateZ` / `will-change`, pseudo-element architecture) moves the seam because it originates in the backdrop sampling path, not the element. Safari is unaffected. Solid 0.92+ alpha keeps the floating-chrome reading without exposing the sampling path. `backdrop-filter` is still used on small, short-lived elements (`.modal-overlay`, `.toast-pill`, `.map-pin-dest .label`) where the seam is either invisible or not perceptible.
 
@@ -36,7 +36,7 @@ The color system is almost entirely achromatic — dark backgrounds with white/g
 | Token | Value | Role | Min contrast on `surface-0` |
 |-------|-------|------|-----------------------------|
 | `--color-text-1` | `#e8eaf0` | Primary text — headings, labels, button text. Not pure white. | 14.8:1 (AAA) |
-| `--color-text-2` | `#8b8fa3` | Secondary text — descriptions, section titles, muted labels | 4.7:1 (AA) |
+| `--color-text-2` | `#b4b8c8` | Secondary text — descriptions, section titles, muted labels | 10.0:1 (AAA) |
 | `--color-text-3` | `#7a7e94` | Tertiary text — placeholders, timestamps, disabled content | 5.1:1 (AA) |
 
 > Raised `--color-text-3` from `#555869` → `#7a7e94` to clear WCAG AA (4.5:1) on `surface-0`/`surface-1`. The previous value (2.56:1) failed for any visible text.
@@ -44,11 +44,11 @@ The color system is almost entirely achromatic — dark backgrounds with white/g
 ### Accent
 | Token | Value | Role |
 |-------|-------|------|
-| `--color-accent` | `#a78bfa` | Primary violet — CTAs, focus rings, active states, toggle on |
+| `--color-accent` | `#a78bfa` | Primary violet — the one main action, focus rings |
 | `--color-accent-hover` | `#b9a3fc` | Hover variant for accent elements |
 | `--color-accent-strong` | `#c4b5fd` | High-contrast accent text for use on `accent-dim` backgrounds (chip-on / pill-on labels) |
 | `--color-accent-dim` | `rgba(167,139,250,0.12)` | Tinted background for active chips, selected items |
-| `--color-accent-glow` | `rgba(167,139,250,0.25)` | Box-shadow glow on primary buttons |
+| `--color-accent-track` | `rgba(167,139,250,0.35)` | Toggle track when on |
 
 > `--color-accent` (`#a78bfa`) measures 7.27:1 on `surface-0`, 6.77:1 on `surface-1`, 6.32:1 on `surface-2` and 5.76:1 on `surface-3`. On `accent-dim` it drops to 5.26:1 over `surface-2` and 4.77:1 over `surface-3`, close to the AA line; `--color-accent-strong` (`#c4b5fd`) stays at 7.0:1 or higher on every `accent-dim` combination. Use `--color-accent-strong` for any accent-colored text rendered over an accent-tinted background.
 
@@ -103,14 +103,6 @@ cannot resolve `var()`.
 |-------|-------|------|
 | `--color-surface-ghost` | `rgba(255,255,255,0.04)` | Lightly-recessed tint over `surface-1` (BottomDock rows, inline hint strips) |
 
-### Decorative gradients
-Reserved for specific chrome elements; do not use for generic panels.
-
-| Token | Value | Role |
-|-------|-------|------|
-| `--gradient-joystick-base` | `radial-gradient(circle at 30% 30%, #2a2e38, #14161c)` | Joystick decorative base (BottomDock) |
-| `--gradient-joystick-knob` | `linear-gradient(145deg, #3a3f4a, #1e2128)` | Joystick decorative knob (BottomDock) |
-
 ### Border
 | Token | Value | Role |
 |-------|-------|------|
@@ -132,7 +124,6 @@ Reserved for specific chrome elements; do not use for generic panels.
 | `--shadow-md` | `0 4px 16px rgba(0,0,0,0.35)` | Standard elevation — panels, cards |
 | `--shadow-lg` | `0 8px 32px rgba(0,0,0,0.45)` | High elevation — popups, context menus, toasts |
 | `--shadow-xl` | `0 20px 60px rgba(12,18,40,0.65)` | Maximum elevation — modals |
-| `--shadow-glow` | `0 0 24px rgba(167,139,250,0.28)` | Accent glow — primary CTA buttons |
 | `--shadow-inset` | `inset 0 1px 0 rgba(255,255,255,0.06)` | Top-edge highlight for glass-like surfaces |
 
 ## 3. Typography
@@ -147,17 +138,15 @@ Reserved for specific chrome elements; do not use for generic panels.
 - Numbers/Code: `font-variant-numeric: tabular-nums`, `font-feature-settings: 'tnum' 1, 'cv11' 1`
 
 ### Size Scale
+Five sizes, nothing in between. Tailwind's other `text-*` steps are switched off in `tokens.css`, and `style-lint.test.ts` rejects any other pixel value.
+
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--text-2xs` | 10px | Keyboard hints, overline labels, monospace coords |
-| `--text-xs` | 11px | Section titles (uppercase), control labels, segment labels |
-| `--text-sm` | 12px | Buttons, secondary body, search input, speed labels |
-| `--text-base` | 13px | Default body text, context menu items, CTA text |
-| `--text-md` | 14px | Modal titles, caption labels |
-| `--text-lg` | 16px | Panel headings, dialog titles |
-| `--text-xl` | 20px | Large headings |
-| `--text-2xl` | 24px | Display text (reserved) |
-| `--text-3xl` | 32px | Hero/display text (reserved) |
+| `--text-xs` | 11px | Badges, keyboard hints, units |
+| `--text-sm` | 12px | Labels, secondary text, coordinates in lists |
+| `--text-base` | 13px | Body, buttons, inputs, menu rows |
+| `--text-lg` | 16px | Panel and dialog titles |
+| `--text-xl` | 20px | Reserved for one large number or heading |
 
 ### Line Heights
 | Token | Value | Usage |
@@ -172,7 +161,6 @@ Reserved for specific chrome elements; do not use for generic panels.
 |-------|-------|-------|
 | `--tracking-tight` | -0.02em | Display sizes, compressed headlines |
 | `--tracking-normal` | -0.005em | Default body (set globally) |
-| `--tracking-wide` | 0.08em | Uppercase section titles, overline labels |
 
 ### Weight System
 | Weight | Role | Usage |
@@ -184,13 +172,12 @@ Reserved for specific chrome elements; do not use for generic panels.
 ### Hierarchy in Practice
 | Role | Size | Weight | Color | Extras |
 |------|------|--------|-------|--------|
-| Panel heading | 15–16px | 600 | text-1 | — |
-| Section title | 11px | 600 | text-2 | `uppercase`, `letter-spacing: var(--tracking-wide)` |
-| Control label | 11px | 500 | text-2 | — |
-| Body / button | 12–13px | 500–600 | text-1 | — |
-| Secondary text | 12px | 400 | text-2 | — |
-| Muted / tertiary | 11px | 400 | text-3 | — |
-| Monospace data | 10px | 400 | text-2/3 | `font-mono`, `tabular-nums` |
+| Panel / dialog title | 16px | 600 | text-1 | — |
+| Group title (settings) | 12px | 500 | text-3 | Sentence case, no dot, no uppercase |
+| Body / button | 13px | 400 / 600 | text-1 | — |
+| Label / secondary text | 12px | 400–500 | text-2 | — |
+| Muted | 11–12px | 400 | text-3 | — |
+| Numbers and coordinates | 12–13px | 400–500 | text-1/2 | `font-mono`, `tabular-nums`. Monospace is for numbers only |
 
 ## 4. Component Styling
 
@@ -201,48 +188,55 @@ Reserved for specific chrome elements; do not use for generic panels.
 .surface-popup   → surface-1 bg + standard border + shadow-lg
 ```
 
+### State colours
+| State | Look |
+|-------|------|
+| Main action (one per panel) | Solid `accent`, `surface-0` text. Nothing else is solid violet |
+| Selected (mode, tab, segment) | `surface-3` background, `accent-strong` text |
+| Secondary button | `surface-2` background, `border` |
+| Destructive | `danger-dim` background, `danger-text` text |
+| Disabled | `surface-3` background, `text-3` text, never a faded accent |
+
+### Bottom dock (`components/shell/dock/controls.tsx`)
+The dock is assembled from these shared parts; add a new mode with them rather than with new markup:
+- `Segmented`: single choice, thin outer border, selected item per the table above
+- `Stepper`: − value +, for small numbers
+- `LabeledToggle`: label plus `ui/Toggle`
+- `Stat`: 12px label plus 13px monospace value on one line (also used by the ETA pill)
+- `SmallButton`: 28–32px secondary button for list actions
+- `ControlRow` / `Spacer`: row layout
+- `PointBadge`, `RowIconButton`: waypoint and place rows
+
 ### Segment System (`.seg-*`)
-The primary component system — iOS-style stacked groups:
-- `.seg-stack` — vertical flex container, 10px gap
-- `.seg` — segment group: surface-3 bg, standard border, 14px radius
-- `.seg-row` — row within segment: 10px 14px padding, 40px min-height
-- `.seg-chip` — selectable chip: off (surface-1) / on (accent-dim + accent text)
-- `.seg-pill` — compact pill variant of chip
-- `.seg-input` — input within segment: surface-1 bg, 6px radius
-- `.seg-cta` — full-width call-to-action button: 10px radius, 600 weight
-  - Variants: `-accent`, `-danger`, `-ghost`
-- `.seg-hint` — info row: `rgba(255,255,255,0.02)` bg, 10px radius
-- `.toggle-switch` — 36x20px toggle: accent bg when checked
+Stacked groups used by the library drawer:
+- `.seg-stack`: vertical flex container
+- `.seg` / `.seg-row`: group and row within it
+- `.seg-chip`, `.seg-pill`: selectable, selected look per the table above
+- `.seg-input`: input within a segment
+- `.seg-cta`: full-width button, variants `-accent`, `-danger`, `-ghost`
+- `.seg-hint`: info row
 
 ### Buttons
-| Class | Background | Border | Radius | Usage |
-|-------|-----------|--------|--------|-------|
-| `.action-btn` | surface-2 | standard | 12px | Standard interactive buttons |
-| `.action-btn.primary` | accent | accent | 12px | Primary CTA with glow shadow |
-| `.action-btn.danger` | danger-dim | danger 0.3 | 12px | Destructive actions |
-| `.action-btn.success` | success-dim | success 0.3 | 12px | Positive confirmations |
-| `.mode-btn` | surface-2 | transparent | 12px | Mode selection |
-| `.mode-btn.active` | accent-dim | accent | 12px | Active mode with inset ring |
-| `.speed-btn` | surface-2 | standard | 12px | Speed selection cards |
-| `.seg-cta-accent` | accent | none | 10px | Segment CTA (full-width) |
+| Class | Look | Usage |
+|-------|------|-------|
+| `.action-btn` | Secondary, radius-md, 36px | Default |
+| `.action-btn.primary` | Solid accent, dark text, no glow | The one main action |
+| `.action-btn.danger` | danger-dim | Destructive |
+| `.action-btn.lg` | 40px, 13px text | Dialog footers |
+| `.action-btn.sm` | 32px | Beside a field |
 
-### Status Badge
-Compact inline badges for status indicators and action buttons:
-```css
-.status-badge          → base: inline-flex, gap-4, padding 2px 8px, radius-xs
-.status-badge-accent   → accent-dim bg, accent border, accent text
-.status-badge-warning  → warning-dim bg, warning border, warning-text
-.status-badge-success  → success-dim bg, success border, success text
-.status-badge-danger   → danger-dim bg, danger border, danger text
-.status-badge-ghost    → rgba(255,255,255,0.04) bg, text-2
-```
+### Toggle (`ui/Toggle.tsx`)
+32×18px. On: `accent-track` with an `accent-strong` thumb. Off: `surface-3` with a `text-3` thumb.
+
+### Settings menu
+320px. A 16px title, then groups of 36px rows without icons: label left, current value (12px, text-3) and arrow right.
 
 ### Modal / Dialog
 Reusable overlay + dialog surface:
 ```css
 .modal-overlay → fixed inset, z-modal, overlay bg, backdrop-blur(4px), centered flex
-.modal-dialog  → 360px, surface bg, accent-tinted border, radius-md, shadow-xl, scale-in animation
-.modal-title   → 15px, weight 600
+.modal-dialog  → 360px, surface-1 bg, standard border, radius-lg, 16px padding, shadow-xl, scale-in animation
+.modal-title   → 16px, weight 600
 .modal-body    → text-sm, 0.75 opacity, leading-normal
 .modal-actions → flex end, gap-8, margin-top 16px
 ```
@@ -268,8 +262,8 @@ Reusable overlay + dialog surface:
 
 ### Context Menu
 ```css
-.context-menu      → surface-2 bg, standard border, 12px radius, shadow-lg, z-dropdown
-.context-menu-item → 8px 14px padding, 13px text, hover: accent-dim bg
+.context-menu      → surface-2 bg, standard border, radius-md, shadow-lg, z-dropdown
+.context-menu-item → 8px 14px padding, 13px text, hover: surface-hover bg
 ```
 
 ## 5. Layout
@@ -296,20 +290,22 @@ Reusable overlay + dialog surface:
 | `--spacing-16` | 64px |
 
 ### Border Radius Scale
+Four steps; the other Tailwind `rounded-*` steps are switched off.
+
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--radius-xs` | 4px | Status badges, inline tags, tiny containers |
-| `--radius-sm` | 8px | Bookmark items, search results, small containers |
-| `--radius-md` | 12px | Buttons, inputs, mode buttons, cards, popups |
-| `--radius-lg` | 16px | Sections, toast pills |
-| `--radius-xl` | 20px | Large panels |
-| `--radius-full` | 9999px | Scrollbar thumbs, toggle switches, pill shapes |
+| `--radius-sm` | 6px | Small parts inside a control: chips, icon buttons in rows, segment items |
+| `--radius-md` | 10px | Buttons, inputs, segment outer frame, menus |
+| `--radius-lg` | 16px | Panels, cards, dialogs |
+| `--radius-full` | 9999px | Top-bar pills, round buttons, toggles |
+
+`rounded-[2px]` is allowed on flag images only.
 
 ### Control Heights
 | Token | Value | Usage |
 |-------|-------|-------|
 | `--control-sm` | 32px | Compact, non-primary controls — pair with a 36–44px hit area when interactive |
-| `--control-md` | 38px | Default control height |
+| `--control-md` | 40px | Default control height |
 | `--control-lg` | 44px | Primary CTA buttons (matches WCAG 2.5.5 / iOS HIG minimum) |
 
 ### Target Size Tiers (WCAG 2.5.5 / iOS HIG)
@@ -466,7 +462,7 @@ This section captures how the design system maps to **WCAG 2.2 AA** and the **iO
 
 ### Focus Management (WCAG 2.4.7)
 - Every interactive class has a `:focus-visible` outline (`2px solid var(--color-accent)`, 2px offset).
-- The base `:focus-visible` rule in `@layer base` is the fallback; semantic classes (chips, pills, CTAs, action-btn, bookmark-item, context-menu-item, toggle-switch) override with surface-aware styling.
+- The base `:focus-visible` rule in `@layer base` is the fallback; semantic classes (chips, pills, CTAs, action-btn, bookmark-item, context-menu-item) override with surface-aware styling.
 
 ### Motion (WCAG 2.3.3)
 - `prefers-reduced-motion` collapses all animation/transition durations to 0.01ms.
@@ -508,7 +504,7 @@ GeoMirage uses **Tailwind CSS v4** via the Vite plugin (`@tailwindcss/vite`). Th
 
 ### Do
 - Use CSS variable tokens for all colors, spacing, shadows, radii, and z-index
-- Use the segment system (`.seg-*`) for control panels and grouped settings
+- Build dock controls from `dock/controls.tsx`; use `.seg-*` in the library drawer
 - Use weight shifts (400 → 500 → 600) for hierarchy rather than large size jumps
 - Use semi-transparent white borders on dark surfaces
 - Use solid 0.92+ alpha dark fills (not `backdrop-filter: blur`) for wide floating chrome over the map — see §1 note on Chrome seam
@@ -517,11 +513,12 @@ GeoMirage uses **Tailwind CSS v4** via the Vite plugin (`@tailwindcss/vite`). Th
 - Use `--z-*` tokens for all z-index values
 - Use `--color-device-*` tokens for device identification colors
 - Use `.modal-overlay` + `.modal-dialog` for new modals
-- Use `.status-badge-*` for inline action buttons and status indicators
 - Use `.separator-v` / `.separator-h` for dividers
 - Apply `prefers-reduced-motion` to all animations
 
 ### Don't
+- Don't use solid violet for anything but the main action, and don't add glow
+- Don't use uppercase section titles or decorative dots
 - Don't hardcode hex colors in components — add to `@theme` tokens
 - Don't use inline styles for colors, borders, or shadows — use CSS vars or Tailwind
 - Don't use numeric z-index values — always reference `--z-*` tokens

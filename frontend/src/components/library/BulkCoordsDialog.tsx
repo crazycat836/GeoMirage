@@ -144,7 +144,7 @@ export default function BulkCoordsDialog({ open, mode, onCancel, onConfirm }: Bu
         </div>
         {errorsOpen && errorCount > 0 && (
           <ul
-            className="text-[11px] font-mono max-h-32 overflow-y-auto flex flex-col gap-0.5 bg-[var(--color-danger-dim)] border border-[var(--color-danger)]/30 rounded-md text-[var(--color-text-2)]"
+            className="text-[11px] font-mono max-h-32 overflow-y-auto flex flex-col gap-0.5 bg-[var(--color-danger-dim)] border border-[var(--color-danger)]/30 rounded-sm text-[var(--color-text-2)]"
             style={{ padding: '6px 8px' }}
           >
             {parsed.errors.slice(0, 50).map((err) => (
@@ -178,7 +178,7 @@ export default function BulkCoordsDialog({ open, mode, onCancel, onConfirm }: Bu
                 background: 'var(--color-surface-2)',
                 color: 'var(--color-text-1)',
                 border: '1px solid var(--color-border)',
-                borderRadius: 4,
+                borderRadius: 'var(--radius-md)',
                 fontSize: 12,
               }}
             >

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Copy, Check, Usb, Wifi, MapPinOff } from 'lucide-react'
+import { Copy, Check, Usb, Wifi, MapPin, MapPinOff } from 'lucide-react'
 import { useSimState } from '../../contexts/SimContext'
 import { useSimDerived } from '../../contexts/SimDerivedContext'
 import { useDeviceContext } from '../../contexts/DeviceContext'
@@ -11,7 +11,7 @@ import WeatherChip from './WeatherChip'
 import { DEVICE_COLORS, DEVICE_LETTERS } from '../../lib/constants'
 import type { DeviceInfo } from '../../hooks/useDevice'
 import { copyToClipboard } from '../../lib/clipboard'
-import { formatCardinalAxis, formatCoord } from '../../lib/format'
+import { formatCoord } from '../../lib/format'
 
 export default function MiniStatusBar() {
   const t = useT()
@@ -77,7 +77,7 @@ function DevicePill({ dev, letter, color, coord, stale, degraded }: DevicePillPr
       : dev.name
   return (
     <div
-      className="glass-pill-medium inline-flex items-center gap-2.5 h-10 pl-2 pr-4 text-[12px] font-medium transition-opacity"
+      className="glass-pill-medium inline-flex items-center gap-2.5 h-11 pl-2 pr-4 text-[12px] font-medium transition-opacity"
       title={titleText}
       data-stale={stale ? 'true' : undefined}
       data-degraded={degraded ? 'true' : undefined}
@@ -95,18 +95,18 @@ function DevicePill({ dev, letter, color, coord, stale, degraded }: DevicePillPr
         {letter}
       </span>
       <div className="flex flex-col leading-tight min-w-0">
-        <span className="text-[12px] font-medium text-[var(--color-text-1)] truncate max-w-[150px]">
+        <span className="text-[13px] font-medium text-[var(--color-text-1)] truncate max-w-[150px]">
           {dev.name}
         </span>
         {coord && (
-          <span className="font-mono text-[10px] text-[var(--color-text-3)]">
+          <span className="font-mono text-[11px] text-[var(--color-text-3)]">
             {formatCoord(coord, 4)}
           </span>
         )}
       </div>
       <span className="w-px h-4 bg-[var(--color-border-strong)] shrink-0" aria-hidden="true" />
       <span
-        className="inline-flex items-center gap-1.5 font-mono text-[10px] shrink-0"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] shrink-0"
         style={{
           color: degraded ? 'var(--color-device-paused)' : 'var(--color-success-text)',
         }}
@@ -115,9 +115,6 @@ function DevicePill({ dev, letter, color, coord, stale, degraded }: DevicePillPr
           className="w-1.5 h-1.5 rounded-full"
           style={{
             background: degraded ? 'var(--color-device-paused)' : 'var(--color-success-text)',
-            boxShadow: degraded
-              ? '0 0 6px var(--color-device-paused)'
-              : '0 0 6px var(--color-success-text)',
             animation: degraded ? 'chip-pulse 1.6s ease-in-out infinite' : undefined,
           }}
           aria-hidden="true"
@@ -151,7 +148,7 @@ function DualDevicePills({ devices, stale }: { devices: DeviceInfo[]; stale?: bo
   )
 }
 
-// ─── Unified Live-position card (coords + location footer) ───
+// ─── Virtual position: coordinate + where it is ──────────────
 
 interface LivePosCardProps {
   currentPos: { lat: number; lng: number } | null
@@ -179,95 +176,61 @@ function LivePosCard({
     })
   }, [currentPos])
 
-  const hasPos = currentPos != null
-  const simState = isSimulating ? 'running' : 'idle'
-
   return (
-    <div
+    <section
       data-fc="status.live-pos"
-      className="live-pos w-full transition-opacity"
-      data-has-pos={hasPos ? 'true' : 'false'}
-      data-sim={simState}
+      className="surface-dock w-full flex items-center gap-2.5 min-h-[60px] py-3 pl-4 pr-3 transition-opacity"
       data-stale={stale ? 'true' : undefined}
       style={stale ? { opacity: 0.55 } : undefined}
       title={stale ? t('conn.stale_tooltip') : undefined}
       aria-label={t('status.virtual_position')}
     >
-      {/* Eyebrow + coords */}
-      <div className="lp-head">
-        <span className="lp-eyebrow">
-          <span className="dot" aria-hidden="true" />
-          <span>{t('status.virtual_position')}</span>
-        </span>
-        <span className="lp-sim">SIM</span>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="lp-copy cursor-pointer disabled:cursor-not-allowed"
-          aria-label={t('status.copy_coord')}
-          title={t('status.copy_coord')}
-          disabled={!hasPos}
-        >
-          {copied
-            ? <Check className="w-3 h-3" strokeWidth={2.5} />
-            : <Copy className="w-3 h-3" strokeWidth={2} />}
-        </button>
-      </div>
-
-      {hasPos ? (
-        <div className="lp-coords">
-          {(['lat', 'lng'] as const).map((axis) => {
-            const { value, hemisphere } = formatCardinalAxis(currentPos![axis], axis, 6)
-            return (
-              <div key={axis} className="lp-coord-row">
-                <span className="axis">{axis === 'lat' ? 'LAT' : 'LNG'}</span>
-                <span className="val tabular-nums">{value}</span>
-                <span className="unit">°{hemisphere}</span>
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <div className="lp-no-pos">
-          <MapPinOff className="shrink-0" strokeWidth={1.5} />
-          <div className="hint">
-            <strong>{t('status.no_position_title')}</strong>
-            <span>{t('status.no_position_hint')}</span>
+      {currentPos ? (
+        <>
+          <MapPin className="w-4 h-4 shrink-0 text-[var(--color-accent-strong)]" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <div className="font-mono text-[13px] font-medium tabular-nums whitespace-nowrap">
+              {formatCoord(currentPos)}
+            </div>
+            <div className="flex items-center gap-2 mt-0.5 text-[12px] text-[var(--color-text-3)] empty:hidden">
+              {countryCode && (
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <img
+                    src={`https://flagcdn.com/w40/${countryCode}.png`}
+                    alt=""
+                    width={16}
+                    height={12}
+                    className="rounded-[2px] shrink-0"
+                    onError={(e) => { e.currentTarget.style.display = 'none' }}
+                  />
+                  <span className="truncate">{country || countryCode.toUpperCase()}</span>
+                </span>
+              )}
+              {weather && <WeatherChip snapshot={weather} size={12} />}
+              {isSimulating && <span className="text-[11px] text-[var(--color-accent-strong)]">SIM</span>}
+            </div>
           </div>
-        </div>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="w-8 h-8 shrink-0 rounded-md grid place-items-center text-[var(--color-text-3)] hover:text-[var(--color-text-1)] hover:bg-[var(--color-surface-hover)] transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+            aria-label={t('status.copy_coord')}
+            title={t('status.copy_coord')}
+          >
+            {copied
+              ? <Check className="w-3.5 h-3.5 text-[var(--color-success-text)]" />
+              : <Copy className="w-3.5 h-3.5" />}
+          </button>
+        </>
+      ) : (
+        <>
+          <MapPinOff className="w-4 h-4 shrink-0 text-[var(--color-text-3)]" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <div className="text-[13px] font-medium">{t('status.no_position_title')}</div>
+            <div className="mt-0.5 text-[12px] text-[var(--color-text-3)]">{t('status.no_position_hint')}</div>
+          </div>
+        </>
       )}
-
-      {/* Location + weather footer */}
-      <div className="lp-footer flex items-center gap-2 px-4 py-2.5 border-t border-[var(--color-border-subtle)] text-[11.5px] text-[var(--color-text-2)] relative z-[1]"
-        style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.15) 100%)' }}
-      >
-        {hasPos && countryCode ? (
-          <>
-            <img
-              src={`https://flagcdn.com/w40/${countryCode}.png`}
-              alt={countryCode.toUpperCase()}
-              width={16}
-              height={12}
-              className="rounded-[2px] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_2px_4px_rgba(0,0,0,0.3)] shrink-0"
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
-            />
-            {country && (
-              <span className="text-[var(--color-text-1)] font-medium tracking-[-0.005em]">{country}</span>
-            )}
-            {weather && (
-              <>
-                <span className="w-[3px] h-[3px] rounded-full bg-[var(--color-text-3)] opacity-50 shrink-0" aria-hidden="true" />
-                <span className="ml-auto"><WeatherChip snapshot={weather} size={12} /></span>
-              </>
-            )}
-          </>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 text-[var(--color-text-3)] italic">
-            <MapPinOff className="w-3 h-3 shrink-0" strokeWidth={1.5} />
-            {t('status.no_location')}
-          </span>
-        )}
-      </div>
-    </div>
+    </section>
   )
 }

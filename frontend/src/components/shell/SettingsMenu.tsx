@@ -1,8 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import {
-  RotateCcw, FileText, MapPin, Timer, Languages, Layers, Info,
-  Sun, ChevronRight, UserCircle2, Wand2, Search, Wifi, Crosshair, ArrowLeftRight, Cpu, Smartphone,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { setCoordFormat, useCoordFormat, type CoordSystem, type CoordOrder } from '../../lib/coordFormat'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
@@ -23,7 +20,6 @@ import SetInitialPositionDialog from './SetInitialPositionDialog'
 import GoldDittoDialog from './GoldDittoDialog'
 import PhoneControlDialog from './PhoneControlDialog'
 import GooglePlacesKeyRow from './GooglePlacesKeyRow'
-import SectionHeader from '../ui/SectionHeader'
 import Toggle from '../ui/Toggle'
 import KebabMenu, { type KebabMenuItem } from '../ui/KebabMenu'
 import { AVATAR_PRESETS } from '../../lib/avatars'
@@ -65,10 +61,9 @@ interface SettingsMenuProps {
   onLayerChange: (key: string) => void
 }
 
-// Glass settings popover derived from redesign/Home #pop-settings.
-// Three sections (Actions / Preferences / About) with uppercase
-// headers; each row renders a 28px icon tile + label + value/toggle
-// + optional chevron to mirror the design's .set-row anatomy.
+// Settings popover: four groups of one-line rows (Tools / Map and
+// coordinates / General / About). Rows carry no icons; the group title and
+// the label say what they are.
 export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }: SettingsMenuProps) {
   const t = useT()
   const { showToast } = useToastContext()
@@ -226,7 +221,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
     }
   }, [open])
 
-  if (!open && !initialOpen && !goldDittoOpen) return null
+  if (!open && !initialOpen && !goldDittoOpen && !phoneOpen) return null
 
   return (
     <>
@@ -240,118 +235,35 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
           aria-label={t('settings.title')}
           className={[
             'surface-popup',
-            'fixed top-16 right-3 w-[300px] z-[var(--z-dropdown)] overflow-hidden',
-            'rounded-2xl',
+            'fixed top-[68px] right-4 w-80 z-[var(--z-drawer)]',
+            'max-h-[calc(100vh-84px)] overflow-y-auto scrollbar-thin rounded-lg px-2 pt-4 pb-3',
+            'flex flex-col gap-3 text-[13px] text-[var(--color-text-1)]',
             'anim-scale-in-tl',
           ].join(' ')}
           style={{ transformOrigin: 'top right' }}
         >
-          {/* Actions */}
-          <Section label={t('settings.title')}>
+          <h2 className="px-3 text-[16px] font-semibold">{t('settings.title')}</h2>
+
+          <Section label={t('settings.section_tools')}>
             <SettingsRow
-              icon={<RotateCcw className="w-[14px] h-[14px]" />}
+              label={t('settings.gold_ditto')}
+              onClick={() => { setGoldDittoOpen(true); onClose() }}
+              chevron
+            />
+            <SettingsRow
+              label={t('phone.title')}
+              onClick={() => { setPhoneOpen(true); onClose() }}
+              chevron
+            />
+            <SettingsRow
               label={dualDevice ? t('status.restore_all') : t('status.restore')}
               onClick={() => { handleRestore(); onClose() }}
-              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
-            />
-            <SettingsRow
-              icon={<FileText className="w-[14px] h-[14px]" />}
-              label={t('status.open_log')}
-              onClick={() => { handleOpenLog(); onClose() }}
-              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
-            />
-            <SettingsRow
-              icon={<MapPin className="w-[14px] h-[14px]" />}
-              label={t('status.set_initial')}
-              onClick={() => { setInitialOpen(true); onClose() }}
-              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
+              chevron
             />
           </Section>
 
-          {/* Preferences */}
-          <Section label={t('settings.preferences')}>
-            <SettingsRow
-              icon={<Timer className="w-[14px] h-[14px]" />}
-              label={t('settings.cooldown_label')}
-              disabled={dualDevice}
-              title={dualDevice ? t('status.cooldown_dual_disabled') : t('status.cooldown_tooltip')}
-              trailing={
-                <div className="flex items-center gap-2">
-                  {cooldown > 0 && (
-                    <span className="text-[10px] font-semibold text-[var(--color-amber-text)] bg-[var(--color-amber-dim)] px-1.5 py-0.5 rounded-full font-mono">
-                      {formatCountdown(cooldown)}
-                    </span>
-                  )}
-                  <Toggle
-                    checked={cooldownEnabled && !dualDevice}
-                    onChange={(v) => { if (!dualDevice) handleToggleCooldown(v) }}
-                    ariaLabel={t('settings.toggle_cooldown_aria')}
-                  />
-                </div>
-              }
-            />
-
-            <SettingsRow
-              icon={<Wifi className="w-[14px] h-[14px]" />}
-              label={t('settings.wifi_keepalive')}
-              title={t('settings.wifi_keepalive_hint')}
-              trailing={
-                <Toggle
-                  checked={wifiKeepalive}
-                  onChange={handleToggleWifiKeepalive}
-                  ariaLabel={t('settings.wifi_keepalive_aria')}
-                />
-              }
-            />
-
-            {renderMode && (
-              <SettingsRow
-                icon={<Cpu className="w-[14px] h-[14px]" />}
-                label={
-                  <span className="flex flex-col">
-                    <span>{t('settings.hw_accel')}</span>
-                    {renderMode.auto && (
-                      <span className="text-[10.5px] text-[var(--color-amber-text)] whitespace-normal">
-                        {t('settings.hw_accel_auto_off')}
-                      </span>
-                    )}
-                  </span>
-                }
-                title={t('settings.hw_accel_hint')}
-                trailing={
-                  <div className="flex items-center gap-2">
-                    {renderMode.saved !== renderMode.current && (
-                      <button
-                        type="button"
-                        className="text-[10.5px] font-semibold text-[var(--color-accent)] hover:underline"
-                        onClick={() => { desktopBridge()?.relaunch?.().catch(() => { /* quitting */ }) }}
-                      >
-                        {t('settings.restart_now')}
-                      </button>
-                    )}
-                    <Toggle
-                      checked={renderMode.saved === 'hardware'}
-                      onChange={handleToggleHardware}
-                      ariaLabel={t('settings.hw_accel')}
-                    />
-                  </div>
-                }
-              />
-            )}
-
+          <Section label={t('settings.section_map')}>
             <ChoiceRow
-              icon={<Languages className="w-[14px] h-[14px]" />}
-              label={t('settings.language')}
-              value={lang === 'zh' ? t('lang.zh_native') : t('lang.en_native')}
-              ariaLabel={t('settings.language_aria')}
-              items={[
-                { id: 'zh', label: t('lang.zh_native'), onSelect: () => setLang('zh' as Lang) },
-                { id: 'en', label: t('lang.en_native'), onSelect: () => setLang('en' as Lang) },
-              ]}
-            />
-
-            <ChoiceRow
-              icon={<Layers className="w-[14px] h-[14px]" />}
               label={t('settings.map_layer')}
               value={LAYER_OPTIONS.find((o) => o.key === layerKey)?.label ?? layerKey}
               ariaLabel={t('settings.map_layer')}
@@ -361,9 +273,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 onSelect: () => onLayerChange(key),
               }))}
             />
-
             <ChoiceRow
-              icon={<Search className="w-[14px] h-[14px]" />}
               label={t('settings.search_provider')}
               value={SEARCH_PROVIDERS.find((o) => o.key === searchProvider)?.label ?? searchProvider}
               ariaLabel={t('settings.search_provider_aria')}
@@ -373,12 +283,9 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 onSelect: () => persistSearchProvider(key),
               }))}
             />
-
             {/* Google key field only matters when Google is selected. */}
             {searchProvider === 'google' && <GooglePlacesKeyRow />}
-
             <ChoiceRow
-              icon={<Crosshair className="w-[14px] h-[14px]" />}
               label={t('settings.coord_system')}
               value={COORD_SYSTEMS.find((o) => o.key === coordFmt.system)?.label ?? coordFmt.system}
               ariaLabel={t('settings.coord_system')}
@@ -388,9 +295,7 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 onSelect: () => setCoordFormat({ ...coordFmt, system: key }),
               }))}
             />
-
             <ChoiceRow
-              icon={<ArrowLeftRight className="w-[14px] h-[14px]" />}
               label={t('settings.coord_order')}
               value={COORD_ORDERS.find((o) => o.key === coordFmt.order)?.label ?? coordFmt.order}
               ariaLabel={t('settings.coord_order')}
@@ -400,42 +305,8 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 onSelect: () => setCoordFormat({ ...coordFmt, order: key }),
               }))}
             />
-
-            <SettingsRow
-              icon={<Sun className="w-[14px] h-[14px]" />}
-              label={t('settings.theme')}
-              interactive={false}
-              trailing={<span className="font-mono text-[11px] text-[var(--color-text-3)]">{t('settings.theme_dark')}</span>}
-            />
-
-            {/* Game-assist row — opens the Gold Ditto dialog where the
-                user configures the real-position anchor and triggers a
-                cycle. The action lives in Settings rather than the main
-                dock so it stays out of the way of the primary movement
-                modes. */}
-            <SettingsRow
-              icon={<Wand2 className="w-[14px] h-[14px]" />}
-              label={t('settings.gold_ditto')}
-              onClick={() => { setGoldDittoOpen(true); onClose() }}
-              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
-            />
-
-            <SettingsRow
-              icon={<Smartphone className="w-[14px] h-[14px]" />}
-              label={t('phone.title')}
-              onClick={() => { setPhoneOpen(true); onClose() }}
-              trailing={<ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60" />}
-            />
-
-            {/* Map Pin Avatar — previously lived in the top-left status pair.
-                Moved here so configuration sits where users look for it,
-                and the status pair can stay focused on passive status.
-                Uses SettingsRow for shape parity with the surrounding rows;
-                the wrapping div carries the bounding-rect ref the picker
-                anchors against. */}
             <div ref={avatarRowRef}>
               <SettingsRow
-                icon={<UserCircle2 className="w-[14px] h-[14px]" />}
                 label={t('avatar.picker_title')}
                 onClick={() => {
                   const r = avatarRowRef.current?.getBoundingClientRect()
@@ -461,15 +332,97 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
                 }
               />
             </div>
+            <SettingsRow
+              label={t('status.set_initial')}
+              onClick={() => { setInitialOpen(true); onClose() }}
+              chevron
+            />
           </Section>
 
-          {/* Privacy / About */}
+          <Section label={t('settings.section_general')}>
+            <SettingsRow
+              label={t('settings.cooldown_label')}
+              disabled={dualDevice}
+              title={dualDevice ? t('status.cooldown_dual_disabled') : t('status.cooldown_tooltip')}
+              trailing={
+                <div className="flex items-center gap-2">
+                  {cooldown > 0 && (
+                    <span className="text-[11px] text-[var(--color-amber-text)] bg-[var(--color-amber-dim)] px-1.5 py-0.5 rounded-full font-mono">
+                      {formatCountdown(cooldown)}
+                    </span>
+                  )}
+                  <Toggle
+                    checked={cooldownEnabled && !dualDevice}
+                    onChange={(v) => { if (!dualDevice) handleToggleCooldown(v) }}
+                    ariaLabel={t('settings.toggle_cooldown_aria')}
+                  />
+                </div>
+              }
+            />
+            <SettingsRow
+              label={t('settings.wifi_keepalive')}
+              title={t('settings.wifi_keepalive_hint')}
+              trailing={
+                <Toggle
+                  checked={wifiKeepalive}
+                  onChange={handleToggleWifiKeepalive}
+                  ariaLabel={t('settings.wifi_keepalive_aria')}
+                />
+              }
+            />
+            {renderMode && (
+              <SettingsRow
+                label={
+                  <span className="flex flex-col">
+                    <span>{t('settings.hw_accel')}</span>
+                    {renderMode.auto && (
+                      <span className="text-[11px] text-[var(--color-amber-text)] whitespace-normal">
+                        {t('settings.hw_accel_auto_off')}
+                      </span>
+                    )}
+                  </span>
+                }
+                title={t('settings.hw_accel_hint')}
+                trailing={
+                  <div className="flex items-center gap-2">
+                    {renderMode.saved !== renderMode.current && (
+                      <button
+                        type="button"
+                        className="text-[11px] font-semibold text-[var(--color-accent-strong)] hover:underline cursor-pointer"
+                        onClick={() => { desktopBridge()?.relaunch?.().catch(() => { /* quitting */ }) }}
+                      >
+                        {t('settings.restart_now')}
+                      </button>
+                    )}
+                    <Toggle
+                      checked={renderMode.saved === 'hardware'}
+                      onChange={handleToggleHardware}
+                      ariaLabel={t('settings.hw_accel')}
+                    />
+                  </div>
+                }
+              />
+            )}
+            <ChoiceRow
+              label={t('settings.language')}
+              value={lang === 'zh' ? t('lang.zh_native') : t('lang.en_native')}
+              ariaLabel={t('settings.language_aria')}
+              items={[
+                { id: 'zh', label: t('lang.zh_native'), onSelect: () => setLang('zh' as Lang) },
+                { id: 'en', label: t('lang.en_native'), onSelect: () => setLang('en' as Lang) },
+              ]}
+            />
+          </Section>
+
           <Section label={t('settings.about')}>
             <SettingsRow
-              icon={<Info className="w-[14px] h-[14px]" />}
+              label={t('status.open_log')}
+              onClick={() => { handleOpenLog(); onClose() }}
+              chevron
+            />
+            <SettingsRow
               label={t('settings.version')}
-              interactive={false}
-              trailing={<span className="font-mono text-[11px] text-[var(--color-text-3)]">v{APP_VERSION}</span>}
+              trailing={<span className="font-mono text-[12px] text-[var(--color-text-3)]">{APP_VERSION}</span>}
             />
           </Section>
         </div>
@@ -509,98 +462,67 @@ export default function SettingsMenu({ open, onClose, layerKey, onLayerChange }:
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="py-2 px-1.5 [&+*]:border-t [&+*]:border-[var(--color-border-subtle)]">
-      <SectionHeader title={label} className="px-3" />
-      <div className="flex flex-col">{children}</div>
-    </div>
+    <section className="[&+section]:border-t [&+section]:border-[var(--color-border)] [&+section]:pt-3">
+      <h3 className="px-3 pb-1 text-[12px] font-medium text-[var(--color-text-3)]">{label}</h3>
+      {children}
+    </section>
   )
+}
+
+const ROW_CLASS = 'flex items-center gap-2 w-full min-h-9 px-3 rounded-md text-left transition-colors'
+const ROW_HOVER = 'hover:bg-[var(--color-surface-hover)] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-accent)]'
+
+function RowChevron() {
+  return <ChevronRight className="w-3 h-3 shrink-0 text-[var(--color-text-3)]" aria-hidden="true" />
 }
 
 interface SettingsRowProps {
-  icon: React.ReactNode
   label: React.ReactNode
   trailing?: React.ReactNode
+  /** Opens something: show the arrow at the end. */
+  chevron?: boolean
+  /** Without it the row is presentational (its trailing control acts). */
   onClick?: () => void
-  /** `false` renders the row as presentational (no hover/cursor). */
-  interactive?: boolean
   disabled?: boolean
-  danger?: boolean
   title?: string
 }
 
-function SettingsRow({
-  icon, label, trailing, onClick, interactive = true, disabled, danger, title,
-}: SettingsRowProps) {
-  const Tag = interactive && onClick ? 'button' : 'div'
-  return (
-    <Tag
-      {...(Tag === 'button' ? { type: 'button', onClick, disabled } : {})}
-      title={title}
-      className={[
-        'flex items-center gap-3 px-3 py-[9px] rounded-[9px] text-[13px]',
-        'text-[var(--color-text-1)] tracking-[-0.005em]',
-        'transition-colors duration-150',
-        interactive && onClick && !disabled ? 'hover:bg-white/[0.04] cursor-pointer' : '',
-        disabled ? 'opacity-55 cursor-not-allowed' : '',
-        danger ? 'text-[var(--color-danger-text)]' : '',
-      ].join(' ')}
-    >
-      <span
-        className={[
-          'w-7 h-7 rounded-lg grid place-items-center shrink-0 border',
-          danger
-            ? 'text-[var(--color-danger-text)] border-[rgba(255,71,87,0.3)] bg-[rgba(255,71,87,0.08)]'
-            : 'text-[var(--color-text-2)] border-[var(--color-border)] bg-white/[0.04]',
-        ].join(' ')}
-      >
-        {icon}
+function SettingsRow({ label, trailing, chevron, onClick, disabled, title }: SettingsRowProps) {
+  const body = (
+    <>
+      <span className={['flex-1 min-w-0 truncate', disabled ? 'text-[var(--color-text-3)]' : ''].join(' ')}>
+        {label}
       </span>
-      <span className="flex-1 text-left truncate">{label}</span>
       {trailing != null && <span className="shrink-0">{trailing}</span>}
-    </Tag>
+      {chevron && <RowChevron />}
+    </>
   )
+  return onClick
+    ? <button type="button" onClick={onClick} disabled={disabled} title={title} className={`${ROW_CLASS} ${ROW_HOVER}`}>{body}</button>
+    : <div title={title} className={ROW_CLASS}>{body}</div>
 }
 
-// ─── Choice row — shared for rows that pick one of N options ──
-// Renders the same anatomy as SettingsRow (28px icon tile + label +
-// trailing value + chevron), but the trailing chevron signals that
-// clicking opens a dropdown. Avoids inline pill rails for cases like
-// language / map-layer where design calls for "value + chevron"
-// rather than 3 small crammed buttons.
-
+// Row that picks one of N options: shows the current value, opens a menu.
 interface ChoiceRowProps {
-  icon: React.ReactNode
   label: React.ReactNode
   value: React.ReactNode
   items: KebabMenuItem[]
   ariaLabel: string
 }
 
-function ChoiceRow({ icon, label, value, items, ariaLabel }: ChoiceRowProps) {
+function ChoiceRow({ label, value, items, ariaLabel }: ChoiceRowProps) {
   return (
     <KebabMenu
       items={items}
       ariaLabel={ariaLabel}
       align="end"
       trigger={
-        <button
-          type="button"
-          className={[
-            'flex items-center gap-3 px-3 py-[9px] rounded-[9px] text-[13px]',
-            'text-[var(--color-text-1)] tracking-[-0.005em]',
-            'hover:bg-white/[0.04] cursor-pointer',
-            'transition-colors duration-150 w-full',
-          ].join(' ')}
-        >
-          <span className="w-7 h-7 rounded-lg grid place-items-center shrink-0 border text-[var(--color-text-2)] border-[var(--color-border)] bg-white/[0.04]">
-            {icon}
-          </span>
-          <span className="flex-1 text-left truncate">{label}</span>
-          <span className="font-mono text-[11px] text-[var(--color-text-3)]">{value}</span>
-          <ChevronRight className="w-3 h-3 text-[var(--color-text-3)] opacity-60 shrink-0" />
+        <button type="button" className={`${ROW_CLASS} ${ROW_HOVER}`}>
+          <span className="flex-1 min-w-0 truncate">{label}</span>
+          <span className="text-[12px] text-[var(--color-text-3)]">{value}</span>
+          <RowChevron />
         </button>
       }
     />
   )
 }
-

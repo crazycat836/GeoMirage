@@ -173,7 +173,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
       {/* OR divider */}
       <div className="flex items-center gap-2">
         <div className="flex-1 h-px bg-[var(--color-border-subtle)]" />
-        <span className="text-[10.5px] text-[var(--color-text-3)]">{t('device.add_or')}</span>
+        <span className="text-[11px] text-[var(--color-text-3)]">{t('device.add_or')}</span>
         <div className="flex-1 h-px bg-[var(--color-border-subtle)]" />
       </div>
 
@@ -189,22 +189,22 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
 
         {/* Which device the tunnel will pair through (its USB pairing record). */}
         {usbDevices.length > 0 ? (
-          <div className="flex flex-col gap-1 p-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-dim)]">
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--color-accent-strong)]">
+          <div className="flex flex-col gap-1 p-2 rounded-md border border-[var(--color-accent)]/30 bg-[var(--color-accent-dim)]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--color-accent-strong)]">
               <Usb width={12} height={12} />
               {t('wifi.usb_paired_device')}
             </span>
             {usbDevices.map((d) => (
               <div key={d.udid} className="flex items-center gap-2 text-[11px]">
                 <span className="text-[var(--color-text-1)] truncate">{d.name}</span>
-                <span className="font-mono text-[10px] text-[var(--color-text-3)] truncate">
+                <span className="font-mono text-[11px] text-[var(--color-text-3)] truncate">
                   {d.udid.slice(0, 8)}…
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-[10.5px] text-[var(--color-text-3)] leading-[1.5] p-2 rounded-lg border border-[var(--color-border-subtle)] bg-white/[0.02]">
+          <p className="text-[11px] text-[var(--color-text-3)] leading-[1.5] p-2 rounded-md border border-[var(--color-border-subtle)] bg-white/[0.02]">
             {t('wifi.usb_paired_none')}
           </p>
         )}
@@ -220,7 +220,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
         </button>
 
         {discoverResults.length > 0 && (
-          <div className="text-[11px] p-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-dim)]">
+          <div className="text-[11px] p-2 rounded-md border border-[var(--color-accent)]/30 bg-[var(--color-accent-dim)]">
             <div className="font-semibold mb-1 text-[var(--color-accent-strong)]">
               {t('wifi.tunnel_detect_found', { n: discoverResults.length })}
             </div>
@@ -236,7 +236,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
                   <div
                     key={`${r.ip}:${r.port}`}
                     className={[
-                      'flex items-center gap-2 py-1 px-1.5 -mx-0.5 rounded-md',
+                      'flex items-center gap-2 py-1 px-1.5 -mx-0.5 rounded-sm',
                       isUsbConnected
                         ? 'border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/10'
                         : 'border-t border-white/5 first:border-t-0',
@@ -252,11 +252,11 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
                       >
                         {displayName}
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--color-text-3)] shrink-0">
+                      <span className="font-mono text-[11px] text-[var(--color-text-3)] shrink-0">
                         {r.ip}
                       </span>
                       {isUsbConnected && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold shrink-0 text-[var(--color-accent-strong)] bg-[var(--color-accent-dim)] border border-[var(--color-accent)]/40">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 text-[var(--color-accent-strong)] bg-[var(--color-accent-dim)] border border-[var(--color-accent)]/40">
                           <Usb width={10} height={10} />
                           {t('wifi.scan_usb_badge')}
                         </span>
@@ -265,7 +265,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
                     <button
                       type="button"
                       onClick={() => pickDiscoverResult(r)}
-                      className="action-btn primary text-[10px] px-2 py-0.5"
+                      className="action-btn primary text-[11px] px-2 py-0.5"
                     >
                       {t('wifi.tunnel_use_this')}
                     </button>
@@ -322,14 +322,14 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
         </button>
 
         {tunnelError && (
-          <p className="text-[11px] text-[var(--color-error-text)] p-2 rounded-lg bg-[var(--color-danger-dim)] border border-[rgba(255,71,87,0.3)]">
+          <p className="text-[11px] text-[var(--color-error-text)] p-2 rounded-md bg-[var(--color-danger-dim)] border border-[rgba(255,71,87,0.3)]">
             {tunnelError}
           </p>
         )}
 
         <WifiDiagnosePanel ip={tunnelIp} port={parseInt(tunnelPort, 10) || DEFAULT_TUNNEL_PORT} />
 
-        <p className="text-[10px] text-[var(--color-text-3)] opacity-70">
+        <p className="text-[11px] text-[var(--color-text-3)] opacity-70">
           {t('wifi.tunnel_admin_hint')}
         </p>
       </section>

@@ -23,7 +23,7 @@
   --color-accent-hover: #b9a3fc;
   --color-accent-strong: #c4b5fd;
   --color-accent-dim: rgba(167, 139, 250, 0.12);
-  --color-accent-glow: rgba(167, 139, 250, 0.25);
+  --color-accent-track: rgba(167, 139, 250, 0.35);
 
   /* ── Semantic ───────────────────────────────────────────────
      Signal colors for status, feedback, alerts.
@@ -35,6 +35,7 @@
   --color-success-text: #34d399;
   --color-danger: #ff4757;
   --color-danger-dim: rgba(255, 71, 87, 0.15);
+  --color-danger-dim-hover: rgba(255, 71, 87, 0.22);
   --color-danger-text: #ff8585;
   --color-error-text: #f87171;
   --color-warning: #ffd93d;
@@ -70,26 +71,18 @@
      (BottomDock rows, inline hint strips). */
   --color-surface-ghost: rgba(255, 255, 255, 0.04);
 
-  /* ── Decorative gradients ───────────────────────────────────
-     Joystick base (radial well) and knob (diagonal highlight). */
-  --gradient-joystick-base: radial-gradient(circle at 30% 30%, #2a2e38, #14161c);
-  --gradient-joystick-knob: linear-gradient(145deg, #3a3f4a, #1e2128);
-
   /* ── Decorative shadows ─────────────────────────────────────
      One-off inset/drop shadows used by specific chrome elements.
      Avatar ring: white hairline that keeps a rounded avatar from
-     bleeding into an accent-tinted surface. Joystick pair: inset
-     well on the base + soft outer lift on the knob. */
+     bleeding into an accent-tinted surface. */
   --shadow-avatar-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   --shadow-avatar-ring-subtle: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-avatar-ring-dark: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
-  --shadow-joystick-base: inset 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 -1px 1px rgba(255, 255, 255, 0.05);
-  --shadow-joystick-knob: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
 
   /* ── Waypoint-chain semantic tones ──────────────────────────
      Origin (start) + Loop indicator palette. Distinct from the
      accent/success/warning scales because they convey "route
-     semantics" — keeping them named by role makes WaypointChain
+     semantics" — keeping them named by role makes WaypointList
      and anywhere else that mirrors this palette self-documenting. */
   --color-origin-text: #6ee5b5;
   --color-origin-dim: rgba(52, 211, 153, 0.14);
@@ -120,10 +113,11 @@
   /* ── Text ───────────────────────────────────────────────────
      Three tiers: primary → secondary → muted.
      Never use raw white — always pick a tier.
+     `text-2` is #b4b8c8 so it reads clearly brighter than `text-3`.
      `text-3` raised from #555869 → #7a7e94 to clear WCAG AA (4.5:1)
      on `surface-0`/`surface-1`. Acceptable for placeholders/disabled. */
   --color-text-1: #e8eaf0;
-  --color-text-2: #8b8fa3;
+  --color-text-2: #b4b8c8;
   --color-text-3: #7a7e94;
 
   /* ── Border ─────────────────────────────────────────────────
@@ -144,16 +138,20 @@
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.45);
   --shadow-xl: 0 20px 60px rgba(12, 18, 40, 0.65);
-  --shadow-glow: 0 0 24px rgba(167, 139, 250, 0.28);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   /* ── Radius ─────────────────────────────────────────────────
-     Consistent rounding scale. */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+     Four steps, picked by element size (DESIGN.md §5):
+       sm   steppers, kbd hints, options inside a segmented control
+       md   buttons, inputs, segmented-control frames, list rows
+       lg   panels, cards, dialogs, popovers
+       full top-bar pills, search box, round icon buttons
+     `initial` drops Tailwind's own steps, so `rounded-xl` and friends
+     generate nothing instead of quietly adding a fifth size. */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 16px;
-  --radius-xl: 20px;
   --radius-full: 9999px;
 
   /* ── Spacing ────────────────────────────────────────────────
@@ -178,16 +176,13 @@
   --spacing-16: 64px;
 
   /* ── Typography ─────────────────────────────────────────────
-     Font sizes with corresponding line heights. */
-  --text-2xs: 10px;
+     Five sizes, nothing in between (DESIGN.md §3). */
+  --text-*: initial;
   --text-xs: 11px;
   --text-sm: 12px;
   --text-base: 13px;
-  --text-md: 14px;
   --text-lg: 16px;
   --text-xl: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 32px;
 
   /* ── Line Heights ───────────────────────────────────────────
      Named line-height values for typographic control. */
@@ -200,12 +195,11 @@
      Tracking adjustments — tighter at display sizes. */
   --tracking-tight: -0.02em;
   --tracking-normal: -0.005em;
-  --tracking-wide: 0.08em;
 
   /* ── Control Heights ────────────────────────────────────────
      sm = compact, md = default, lg = primary CTA. */
   --control-sm: 32px;
-  --control-md: 38px;
+  --control-md: 40px;
   --control-lg: 44px;
 
   /* ── Z-Index Scale ──────────────────────────────────────────

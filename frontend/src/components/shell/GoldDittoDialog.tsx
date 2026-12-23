@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { GraduationCap, Locate, Wand2 } from 'lucide-react'
+import { ChevronRight, Locate } from 'lucide-react'
 import Modal from '../Modal'
 import GoldDittoTutorial from './GoldDittoTutorial'
 import { useT } from '../../i18n'
@@ -148,40 +148,20 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
 
   return (
     <>
-    <Modal open={open && !tutorialOpen} onClose={onClose} title={t('settings.gold_ditto_title')} dataFc="modal.gold-ditto">
-      <div className="flex flex-col gap-3 p-4 min-w-[320px] max-w-[420px]">
-        <p className="text-[11px] text-[var(--color-text-3)]">
+    <Modal open={open && !tutorialOpen} onClose={onClose} title={t('settings.gold_ditto_title')} size="md" dialogStyle={{ width: 420 }} dataFc="modal.gold-ditto">
+      <div className="flex flex-col gap-4">
+        <p className="text-[12px] leading-relaxed text-[var(--color-text-2)]">
           {t('settings.gold_ditto_help')}
         </p>
 
-        <div className="seg">
-          <div className="seg-row">
-            <span className="seg-label">{t('panel.coord_lat')}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              className="seg-input flex-1 text-xs"
-              value={lat}
-              onChange={(e) => setLat(e.target.value)}
-              placeholder="35.658034"
-            />
-          </div>
-          <div className="seg-row">
-            <span className="seg-label">{t('panel.coord_lng')}</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              className="seg-input flex-1 text-xs"
-              value={lng}
-              onChange={(e) => setLng(e.target.value)}
-              placeholder="139.701636"
-            />
-          </div>
+        <div className="flex gap-3">
+          <CoordField label={t('panel.coord_lat')} value={lat} onChange={setLat} placeholder="35.658034" />
+          <CoordField label={t('panel.coord_lng')} value={lng} onChange={setLng} placeholder="139.701636" />
         </div>
 
         <button
           type="button"
-          className="action-btn text-[11px] self-start"
+          className="action-btn sm self-start"
           onClick={fillFromCurrent}
           disabled={!currentPosition}
           title={t('settings.gold_ditto_use_current_hint')}
@@ -191,47 +171,37 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
         </button>
 
         {error && (
-          <p className="text-[11px] text-[var(--color-danger-text)]">{error}</p>
+          <p className="text-[12px] text-[var(--color-danger-text)]">{error}</p>
         )}
 
         <div className="flex items-center gap-2 justify-end">
-          <button
-            type="button"
-            className="action-btn text-[11px]"
-            onClick={onClose}
-          >
+          <button type="button" className="action-btn lg" onClick={onClose}>
             {t('generic.cancel')}
           </button>
-          <button
-            type="button"
-            className="action-btn text-[11px]"
-            onClick={handleSave}
-            disabled={!parsed}
-          >
+          <button type="button" className="action-btn lg" onClick={handleSave} disabled={!parsed}>
             {t('generic.save')}
           </button>
           <button
             type="button"
-            className="action-btn primary text-[11px]"
+            className="action-btn primary lg"
             onClick={() => void handleSaveAndPull()}
             disabled={!parsed || busy}
             title={t('settings.gold_ditto_pull_hint')}
           >
-            <Wand2 width={12} height={12} />
             {t('settings.gold_ditto_pull')}
           </button>
         </div>
 
         <button
           type="button"
-          className="flex items-center gap-2 p-2.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/[0.02] hover:bg-white/[0.05] text-left"
+          className="group flex items-center gap-2.5 pt-3.5 border-t border-[var(--color-border)] text-left cursor-pointer"
           onClick={() => setTutorialOpen(true)}
         >
-          <GraduationCap width={16} height={16} className="text-[var(--color-accent)] shrink-0" />
-          <span className="flex flex-col">
-            <span className="text-[12px] font-semibold text-[var(--color-text-1)]">{t('settings.gold_ditto_open_tutorial')}</span>
-            <span className="text-[11px] text-[var(--color-text-3)]">{t('settings.gold_ditto_open_tutorial_hint')}</span>
+          <span className="flex-1 flex flex-col gap-0.5">
+            <span className="text-[13px] font-medium text-[var(--color-accent-strong)] group-hover:underline">{t('settings.gold_ditto_open_tutorial')}</span>
+            <span className="text-[12px] text-[var(--color-text-3)]">{t('settings.gold_ditto_open_tutorial_hint')}</span>
           </span>
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--color-text-3)]" aria-hidden="true" />
         </button>
       </div>
     </Modal>
@@ -243,5 +213,26 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
       canRestore={connectedDevices.length > 0}
     />
     </>
+  )
+}
+
+function CoordField({ label, value, onChange, placeholder }: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  placeholder: string
+}) {
+  return (
+    <label className="flex flex-1 min-w-0 flex-col gap-1.5 text-[12px] text-[var(--color-text-2)]">
+      {label}
+      <input
+        type="text"
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full h-10 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] font-mono text-[13px] text-[var(--color-text-1)] placeholder:text-[var(--color-text-3)] outline-none focus:border-[var(--color-accent)]"
+      />
+    </label>
   )
 }
