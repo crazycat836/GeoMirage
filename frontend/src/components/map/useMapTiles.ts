@@ -19,7 +19,7 @@ const BASE_TILE_OPTS: L.TileLayerOptions = {
 };
 
 function buildLayers(): Record<string, L.TileLayer> {
-  // Tile layers — three base maps with localStorage persistence.
+  // Tile layers — base maps with localStorage persistence.
   // Electron main hooks a compliant User-Agent for tile hosts
   // (see electron/main.js), otherwise tile.osm.org returns HTTP 418.
   // NOTE: do NOT enable `detectRetina` here. On retina displays Leaflet
@@ -38,11 +38,25 @@ function buildLayers(): Record<string, L.TileLayer> {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     ...BASE_TILE_OPTS,
   });
-  const cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxNativeZoom: 20,
-    maxZoom: 22,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+  // CARTO Voyager was removed: its tiles now require an API key and come
+  // back as an "API KEY REQUIRED" placeholder image.
+  const esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxNativeZoom: 19,
+    maxZoom: 21,
+    attribution: '&copy; <a href="https://www.esri.com/">Esri</a>',
+    ...BASE_TILE_OPTS,
+  });
+  const esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxNativeZoom: 19,
+    maxZoom: 21,
+    attribution: '&copy; <a href="https://www.esri.com/">Esri</a>',
+    ...BASE_TILE_OPTS,
+  });
+  const openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    subdomains: 'abc',
+    maxNativeZoom: 17,
+    maxZoom: 21,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
     ...BASE_TILE_OPTS,
   });
   const esriLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -51,7 +65,13 @@ function buildLayers(): Record<string, L.TileLayer> {
     attribution: '&copy; <a href="https://www.esri.com/">Esri</a>',
     ...BASE_TILE_OPTS,
   });
-  return { osm: osmLayer, carto: cartoLayer, esri: esriLayer };
+  return {
+    osm: osmLayer,
+    esri_street: esriStreetLayer,
+    esri_topo: esriTopoLayer,
+    opentopo: openTopoLayer,
+    esri: esriLayer,
+  };
 }
 
 // Transient failures at high zoom (OSM 418/429 on rate limits, CDN cache

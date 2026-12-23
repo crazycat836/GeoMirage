@@ -63,11 +63,11 @@ async def search_address(
 ):
     if lang is not None and not _LANG_RE.fullmatch(lang):
         raise http_err(400, ErrorCode.INVALID_LANG, "Invalid language tag")
-    # Only the three known providers are honored; anything else (typo, stale
+    # Only the known providers are honored; anything else (typo, stale
     # client) becomes None so the service applies its legacy default. Log the
     # coercion so a misspelled provider name is visible rather than silently
     # returning wrong-provider results.
-    if provider not in ("nominatim", "photon", "google"):
+    if provider not in ("arcgis", "nominatim", "photon", "google"):
         if provider is not None:
             logger.warning("Unknown geocode provider %r; using legacy default", provider)
         provider = None

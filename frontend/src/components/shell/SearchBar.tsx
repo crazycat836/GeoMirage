@@ -4,6 +4,7 @@ import { searchAddress } from '../../services/api'
 import { useT, useI18n, type Lang } from '../../i18n'
 import { useOutsideClick } from '../../hooks/useOutsideClick'
 import { formatCoord, coordKey } from '../../lib/format'
+import { fromInputPair, useCoordFormat } from '../../lib/coordFormat'
 
 // Mirror the reverse-geocode hook's language chain so result names come back
 // in the UI language. Traditional-Chinese lists `zh-Hant`/`zh-TW` ahead of
@@ -62,15 +63,13 @@ export default function SearchBar({ onTeleport, deviceConnected }: SearchBarProp
   }, [])
 
   // Parse coordinate from input
+  // Typed pairs follow the coordinate-format setting (axis order + datum)
+  // and are converted to WGS84 here.
+  const coordFmt = useCoordFormat()
   const coordMatch = COORD_RE.exec(query.trim())
-  const parsedCoord = coordMatch ? {
-    lat: parseFloat(coordMatch[1]),
-    lng: parseFloat(coordMatch[2]),
-  } : null
-  const validCoord = parsedCoord &&
-    parsedCoord.lat >= -90 && parsedCoord.lat <= 90 &&
-    parsedCoord.lng >= -180 && parsedCoord.lng <= 180
-    ? parsedCoord : null
+  const validCoord = coordMatch
+    ? fromInputPair(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), coordFmt)
+    : null
 
   // Address search with debounce
   const doSearch = useCallback(async (q: string) => {
