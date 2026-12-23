@@ -16,8 +16,12 @@ class RestoreHandler:
     def __init__(self, engine):
         self.engine = engine
 
-    async def restore(self) -> None:
+    async def restore(self, *, strict: bool = False) -> None:
         """Stop everything and clear the location service.
+
+        ``strict=True`` re-raises a failed clear instead of logging it, so a
+        caller that reports success to the user (Gold Ditto) can't claim the
+        iPhone is back on real GPS when it isn't.
 
         1. Stop any active movement task.
         2. Clear the simulated location on the device.
@@ -39,6 +43,8 @@ class RestoreHandler:
             logger.info("Device location simulation cleared (restored real GPS)")
         except Exception:
             logger.exception("Failed to clear device location")
+            if strict:
+                raise
 
         # Reset engine state (keep current_position so user can restart without teleporting)
         engine.distance_traveled = 0.0

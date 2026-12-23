@@ -633,9 +633,11 @@ class SimulationEngine:
         await self._emit("state_change", {"state": self.state.value})
         logger.info("Simulation resumed to %s", self.state.value)
 
-    async def restore(self) -> None:
-        """Stop everything and clear the simulated location."""
-        await self._restore_handler.restore()
+    async def restore(self, *, strict: bool = False) -> None:
+        """Stop everything and clear the simulated location.
+
+        ``strict=True`` raises when the device refuses the clear."""
+        await self._restore_handler.restore(strict=strict)
 
     async def stop(self) -> None:
         """Stop the current movement gracefully.

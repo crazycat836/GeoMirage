@@ -8,14 +8,16 @@ anchor (``A``) and then immediately restoring real GPS.
 
 Flow:
 
-  1. Stop any active simulation so the cycle isn't immediately
-     overwritten by the next movement-loop tick.
+  1. Stop any active simulation and idle auto-jitter, and mark the
+     location inactive so neither the movement loop nor the WiFi
+     keep-alive can re-send the gold-flower spot mid-cycle.
   2. Push location_service.set() directly (NOT engine.teleport): the
      teleport handler emits ``position_update`` which would auto-recenter
      the desktop map on A. The user wants to keep watching the
      manually-flown gold-flower view, so we route around the WS emit.
-  3. Hand off to engine.restore() — the iPhone goes back on real GPS,
-     completing the "swipe" the game looks for.
+  3. Hand off to engine.restore(strict=True) — the iPhone goes back on
+     real GPS, completing the "swipe" the game looks for. A failed clear
+     raises so the UI reports an error instead of "done".
 
 There's deliberately no internal delay; the user picks the timing
 visually (after the flower bud animation prompt), and pressing the
@@ -48,17 +50,29 @@ class GoldDittoHandler:
         the game sees as a "swipe", because the apparent jump from the
         gold-flower spot back to real GPS goes through this anchor.
         """
-        if self.engine.is_busy():
-            await self.engine.stop()
+        engine = self.engine
+        # Idle auto-jitter is not covered by is_busy(); a jitter tick landing
+        # between the push to A and the restore would put the device back on
+        # the gold-flower spot.
+        engine._cancel_jitter()
+        if engine.is_busy():
+            await engine.stop()
 
-        await self.engine.location_service.set(lat, lng)
-        await self.engine._emit("gold_ditto_cycle", {
+        # Mark the location inactive before the push so the WiFi keep-alive
+        # loop can't re-send the gold-flower spot (engine.current_position)
+        # while the cycle is in flight. location_service.set() bypasses
+        # last_push_at, so the keep-alive would otherwise see a stale channel.
+        engine.location_active = False
+
+        await engine.location_service.set(lat, lng)
+        await engine._emit("gold_ditto_cycle", {
             "phase": "teleported",
             "lat": lat,
             "lng": lng,
         })
 
-        await self.engine.restore()
-        await self.engine._emit("gold_ditto_cycle", {"phase": "restored"})
+        # strict: a failed clear must surface as an error, not as "done".
+        await engine.restore(strict=True)
+        await engine._emit("gold_ditto_cycle", {"phase": "restored"})
 
         logger.info("Gold Ditto cycle done at (%.6f, %.6f)", lat, lng)

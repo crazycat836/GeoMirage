@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Locate, Wand2 } from 'lucide-react'
+import { GraduationCap, Locate, Wand2 } from 'lucide-react'
 import Modal from '../Modal'
+import GoldDittoTutorial from './GoldDittoTutorial'
 import { useT } from '../../i18n'
 import { useToastContext } from '../../contexts/ToastContext'
-import { useSimState } from '../../contexts/SimContext'
+import { useSimActions, useSimState } from '../../contexts/SimContext'
+import { useDeviceContext } from '../../contexts/DeviceContext'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readJSON, writeJSON } from '../../lib/local-storage'
 import * as api from '../../services/api'
@@ -53,6 +55,10 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
   const t = useT()
   const { showToast } = useToastContext()
   const { currentPosition } = useSimState()
+  const { handleRestore } = useSimActions()
+  const { connectedDevices } = useDeviceContext()
+  const [tutorialOpen, setTutorialOpen] = useState(false)
+  useEffect(() => { if (!open) setTutorialOpen(false) }, [open])
 
   const [lat, setLat] = useState('')
   const [lng, setLng] = useState('')
@@ -112,7 +118,24 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
     saveAnchor(parsed)
     setBusy(true)
     try {
-      await api.goldDittoCycle(parsed.lat, parsed.lng)
+      // Every connected iPhone has to make the jump, not only the primary.
+      const udids = connectedDevices.map((d) => d.udid)
+      if (udids.length >= 2) {
+        const results = await Promise.allSettled(
+          udids.map((u) => api.goldDittoCycle(parsed.lat, parsed.lng, u)),
+        )
+        const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+        if (failed.length === results.length) {
+          throw failed[0].reason instanceof Error ? failed[0].reason : new Error(String(failed[0].reason))
+        }
+        if (failed.length > 0) {
+          showToast(t('settings.gold_ditto_partial', { ok: results.length - failed.length, total: results.length }))
+          onClose()
+          return
+        }
+      } else {
+        await api.goldDittoCycle(parsed.lat, parsed.lng)
+      }
       showToast(t('settings.gold_ditto_pulled'))
       onClose()
     } catch (e: unknown) {
@@ -121,11 +144,12 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
     } finally {
       setBusy(false)
     }
-  }, [parsed, busy, showToast, t, onClose])
+  }, [parsed, busy, connectedDevices, showToast, t, onClose])
 
   return (
-    <Modal open={open} onClose={onClose} title={t('settings.gold_ditto_title')} dataFc="modal.gold-ditto">
-      <div className="flex flex-col gap-3 p-4 min-w-[320px]">
+    <>
+    <Modal open={open && !tutorialOpen} onClose={onClose} title={t('settings.gold_ditto_title')} dataFc="modal.gold-ditto">
+      <div className="flex flex-col gap-3 p-4 min-w-[320px] max-w-[420px]">
         <p className="text-[11px] text-[var(--color-text-3)]">
           {t('settings.gold_ditto_help')}
         </p>
@@ -197,7 +221,27 @@ export default function GoldDittoDialog({ open, onClose }: GoldDittoDialogProps)
             {t('settings.gold_ditto_pull')}
           </button>
         </div>
+
+        <button
+          type="button"
+          className="flex items-center gap-2 p-2.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/[0.02] hover:bg-white/[0.05] text-left"
+          onClick={() => setTutorialOpen(true)}
+        >
+          <GraduationCap width={16} height={16} className="text-[var(--color-accent)] shrink-0" />
+          <span className="flex flex-col">
+            <span className="text-[12px] font-semibold text-[var(--color-text-1)]">{t('settings.gold_ditto_open_tutorial')}</span>
+            <span className="text-[11px] text-[var(--color-text-3)]">{t('settings.gold_ditto_open_tutorial_hint')}</span>
+          </span>
+        </button>
       </div>
     </Modal>
+
+    <GoldDittoTutorial
+      open={open && tutorialOpen}
+      onClose={() => setTutorialOpen(false)}
+      onRestore={() => handleRestore()}
+      canRestore={connectedDevices.length > 0}
+    />
+    </>
   )
 }
