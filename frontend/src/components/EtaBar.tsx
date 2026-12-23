@@ -127,7 +127,9 @@ function EtaBar({
         // under it. It stays above `--z-bar` (200) so it doesn't flicker
         // behind tiles mid-zoom.
         'glass-pill-medium',
-        'fixed top-[76px] left-1/2 z-[var(--z-eta)]',
+        // Centred, but never closer to the left edge than the status card
+        // (304px) + a gap + half this pill, so a 900px window shows both.
+        'fixed top-[76px] left-[max(50%,600px)] z-[var(--z-eta)]',
         'h-11 pl-5 pr-1.5 flex items-center gap-4 whitespace-nowrap',
         'eta-bar-enter',
       ].join(' ')}

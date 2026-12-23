@@ -241,9 +241,9 @@ function SortChip({ active, onClick, icon, label }: SortChipProps) {
       style={{
         padding: '2px 8px',
         borderRadius: 'var(--radius-full)',
-        border: `1px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}`,
-        background: active ? 'color-mix(in srgb, var(--color-accent) 20%, transparent)' : 'transparent',
-        color: active ? 'var(--color-text-1)' : 'var(--color-text-3)',
+        border: `1px solid ${active ? 'var(--color-border-strong)' : 'var(--color-border)'}`,
+        background: active ? 'var(--color-surface-3)' : 'transparent',
+        color: active ? 'var(--color-accent-strong)' : 'var(--color-text-3)',
         fontSize: 11,
         cursor: 'pointer',
         transition: 'all var(--duration-fast, 150ms) ease',

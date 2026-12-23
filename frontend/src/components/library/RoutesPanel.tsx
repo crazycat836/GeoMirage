@@ -480,7 +480,7 @@ export default function RoutesPanel({ onRouteLoaded }: RoutesPanelProps) {
                       />
                     }
                     meta={
-                      <span className="font-mono opacity-75">
+                      <span className="opacity-75">
                         {t('route.pts_count', { n: route.waypoints.length })}
                       </span>
                     }
@@ -536,7 +536,7 @@ export default function RoutesPanel({ onRouteLoaded }: RoutesPanelProps) {
                   )
                 }
                 meta={
-                  <span className="font-mono opacity-75">
+                  <span className="opacity-75">
                     {t('route.pts_count', { n: route.waypoints.length })}
                   </span>
                 }

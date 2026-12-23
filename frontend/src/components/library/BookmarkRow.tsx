@@ -109,7 +109,7 @@ function BookmarkRowImpl({
     <span className="inline-flex items-center gap-1.5 min-w-0">
       {place && (
         <span
-          className="inline-block uppercase"
+          className="inline-block"
           style={{
             padding: '1px 5px',
             background: 'rgba(255,255,255,0.05)',
@@ -118,7 +118,6 @@ function BookmarkRowImpl({
             fontSize: '11px',
             color: 'var(--color-text-2)',
             fontWeight: 500,
-            letterSpacing: '0.03em',
             lineHeight: 1.4,
           }}
         >

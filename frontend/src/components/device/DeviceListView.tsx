@@ -24,18 +24,17 @@ const STATUS_LABEL: Record<DeviceRowStatus, StringKey> = {
   ready: 'device.status_ready',
 }
 
-// Text colour and dot colour per status. Connected rows (primary or
-// secondary) get the green glow; a degraded tunnel uses the same amber as
-// the MiniStatusBar pill.
+// Text colour and dot colour per status. A degraded tunnel uses the
+// same amber as the MiniStatusBar pill.
 const IDLE_DOT = 'rgba(255,255,255,0.35)'
-const STATUS_COLOR: Record<DeviceRowStatus, { text: string; dot: string; glow: boolean }> = {
-  unsupported: { text: 'var(--color-error-text)', dot: 'var(--color-danger)', glow: false },
-  lost: { text: 'var(--color-error-text)', dot: 'var(--color-danger)', glow: false },
-  reconnecting: { text: 'var(--color-device-paused)', dot: 'var(--color-device-paused)', glow: false },
-  connected: { text: 'var(--color-success-text)', dot: 'var(--color-success-text)', glow: true },
-  connected_secondary: { text: 'var(--color-success-text)', dot: 'var(--color-success-text)', glow: true },
-  not_connected: { text: 'var(--color-text-3)', dot: IDLE_DOT, glow: false },
-  ready: { text: 'var(--color-text-3)', dot: IDLE_DOT, glow: false },
+const STATUS_COLOR: Record<DeviceRowStatus, { text: string; dot: string }> = {
+  unsupported: { text: 'var(--color-error-text)', dot: 'var(--color-danger)' },
+  lost: { text: 'var(--color-error-text)', dot: 'var(--color-danger)' },
+  reconnecting: { text: 'var(--color-device-paused)', dot: 'var(--color-device-paused)' },
+  connected: { text: 'var(--color-success-text)', dot: 'var(--color-success-text)' },
+  connected_secondary: { text: 'var(--color-success-text)', dot: 'var(--color-success-text)' },
+  not_connected: { text: 'var(--color-text-3)', dot: IDLE_DOT },
+  ready: { text: 'var(--color-text-3)', dot: IDLE_DOT },
 }
 
 export interface DeviceListViewProps {
@@ -118,10 +117,10 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
   return (
     <>
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2.5 border-b border-[var(--color-border-subtle)]">
-        <span className="text-[11px] font-semibold text-[var(--color-text-3)]">
+        <span className="text-[12px] font-semibold text-[var(--color-text-2)] whitespace-nowrap">
           {t('panel.devices')}{' '}
-          <span className="font-mono text-[11px] text-[var(--color-text-3)] font-normal tracking-normal">
-            ({t('device.scan_found', { n: activeCount })})
+          <span className="font-mono font-normal">
+            {activeCount}
           </span>
         </span>
         <div className="flex items-center gap-1.5">
@@ -129,7 +128,7 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
             type="button"
             onClick={handleScan}
             disabled={scanning}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-medium text-[var(--color-text-2)] hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm whitespace-nowrap text-[11px] font-medium text-[var(--color-text-2)] hover:bg-white/[0.06] disabled:opacity-50 transition-colors"
             title={t('device.scan_tooltip')}
           >
             {scanning ? (
@@ -148,7 +147,7 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
             type="button"
             onClick={onManage}
             disabled={device.devices.length === 0}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] font-medium text-[var(--color-text-2)] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm whitespace-nowrap text-[11px] font-medium text-[var(--color-text-2)] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
           >
             <SettingsIcon className="w-3 h-3" />
             {t('device.popover_manage_label')}
@@ -200,7 +199,7 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
                 className={[
                   'grid items-center gap-3 w-full text-left',
                   'px-2.5 py-2.5 rounded-md transition-colors duration-150',
-                  isSelected ? 'bg-[var(--color-accent-dim)]' : 'hover:bg-white/[0.04]',
+                  isSelected ? 'bg-[var(--color-surface-3)]' : 'hover:bg-white/[0.04]',
                   unsupported ? 'opacity-50 cursor-not-allowed' : isConnecting ? 'cursor-wait' : 'cursor-pointer',
                 ].join(' ')}
                 style={{ gridTemplateColumns: '36px 1fr auto' }}
@@ -208,13 +207,13 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
                 <DeviceAvatar meta={meta} />
                 <DeviceInfoColumn device={d} meta={meta} />
                 {isConnecting ? (
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] shrink-0 text-[var(--color-text-2)]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] shrink-0 text-[var(--color-text-2)]">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     {t('device.connecting')}
                   </span>
                 ) : (
                   <span
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] shrink-0"
+                    className="inline-flex items-center gap-1.5 text-[11px] shrink-0"
                     style={{ color: statusColor.text }}
                     data-status={status}
                   >
@@ -222,7 +221,6 @@ export default function DeviceListView({ onClose, onManage, onAdd }: DeviceListV
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{
                         background: statusColor.dot,
-                        boxShadow: statusColor.glow ? `0 0 6px ${statusColor.dot}` : 'none',
                         animation: status === 'reconnecting' ? 'chip-pulse 1.6s ease-in-out infinite' : undefined,
                       }}
                     />
