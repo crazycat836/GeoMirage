@@ -5,6 +5,9 @@ export const STORAGE_KEYS = {
   straightLine: 'geomirage.straight_line',
   tunnelIp: 'geomirage.tunnel.ip',
   tunnelPort: 'geomirage.tunnel.port',
+  // Remembered WiFi iPhone addresses, per network (see lib/recentWifi).
+  // Supersedes the single tunnelIp / tunnelPort pair above.
+  recentWifi: 'geomirage.tunnel.recent',
   pauseMultiStop: 'geomirage.pause.multi_stop',
   pauseLoop: 'geomirage.pause.loop',
   pauseRandomWalk: 'geomirage.pause.random_walk',

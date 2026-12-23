@@ -3,7 +3,10 @@ import { Loader2, PlugZap, Search, Usb, Wifi } from 'lucide-react'
 import { useDeviceContext } from '../../contexts/DeviceContext'
 import { useToastContext } from '../../contexts/ToastContext'
 import { useT } from '../../i18n'
-import { wifiTunnelDiscover } from '../../services/api'
+import { wifiNetwork, wifiTunnelDiscover } from '../../services/api'
+import { forgetWifi, loadRecentWifi, rememberWifi, type RecentWifiEntry } from '../../lib/recentWifi'
+import RecentWifiList from './RecentWifiList'
+import WifiDiagnosePanel from './WifiDiagnosePanel'
 import { ICON_SIZE } from '../../lib/icons'
 import { STORAGE_KEYS } from '../../lib/storage-keys'
 import { readLS, writeLS } from '../../lib/local-storage'
@@ -28,10 +31,39 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
   const device = useDeviceContext()
   const { showToast } = useToastContext()
 
+  // Remembered addresses are kept per network (this computer's /24); the
+  // form starts on the newest one from the current network.
+  const [recent, setRecent] = useState<RecentWifiEntry[]>(loadRecentWifi)
+  const [currentNetwork, setCurrentNetwork] = useState<string | null>(null)
   const [tunnelIp, setTunnelIp] = useState(() => readLS(STORAGE_KEYS.tunnelIp) || '')
   const [tunnelPort, setTunnelPort] = useState(
     () => readLS(STORAGE_KEYS.tunnelPort) || String(DEFAULT_TUNNEL_PORT),
   )
+  const touchedRef = useRef(false)
+  useEffect(() => {
+    let alive = true
+    wifiNetwork()
+      .then((r) => {
+        if (!alive) return
+        setCurrentNetwork(r.network)
+        // Prefill from this network's newest entry unless the user typed.
+        const here = loadRecentWifi().find((e) => e.network === r.network)
+        if (here && !touchedRef.current) {
+          setTunnelIp(here.ip)
+          setTunnelPort(String(here.port))
+        }
+      })
+      .catch(() => { /* network unknown: list stays ungrouped */ })
+    return () => { alive = false }
+  }, [])
+  const pickRecent = useCallback((e: RecentWifiEntry) => {
+    touchedRef.current = true
+    setTunnelIp(e.ip)
+    setTunnelPort(String(e.port))
+  }, [])
+  const removeRecent = useCallback((e: RecentWifiEntry) => {
+    setRecent(forgetWifi(e.ip, e.network))
+  }, [])
   const [tunnelConnecting, setTunnelConnecting] = useState(false)
   const [tunnelError, setTunnelError] = useState<string | null>(null)
   const [discovering, setDiscovering] = useState(false)
@@ -98,6 +130,12 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
       const workingPort = String(result.port ?? (tunnelPort || DEFAULT_TUNNEL_PORT))
       writeLS(STORAGE_KEYS.tunnelIp, tunnelIp.trim())
       writeLS(STORAGE_KEYS.tunnelPort, workingPort)
+      setRecent(rememberWifi({
+        ip: tunnelIp.trim(),
+        port: parseInt(workingPort, 10) || DEFAULT_TUNNEL_PORT,
+        name: result.device?.name || '',
+        network: currentNetwork ?? '',
+      }))
       setTunnelPort(workingPort)
       showToast(
         result.alreadyConnected
@@ -115,7 +153,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
     } finally {
       if (mountedRef.current) setTunnelConnecting(false)
     }
-  }, [tunnelIp, tunnelPort, device, showToast, t, onConnected])
+  }, [tunnelIp, tunnelPort, currentNetwork, device, showToast, t, onConnected])
 
   return (
     <div className="px-3.5 pt-3.5 pb-3 flex flex-col gap-4 max-h-[420px] overflow-y-auto scrollbar-thin">
@@ -238,6 +276,13 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
           </div>
         )}
 
+        <RecentWifiList
+          entries={recent}
+          currentNetwork={currentNetwork}
+          onPick={pickRecent}
+          onRemove={removeRecent}
+        />
+
         <div className="flex flex-col gap-1.5 mt-1">
           <label className="flex items-center gap-2 text-[11px]">
             <span className="w-10 text-[var(--color-text-3)]">{t('wifi.ip')}</span>
@@ -245,7 +290,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
               type="text"
               placeholder={t('wifi.ip_placeholder')}
               value={tunnelIp}
-              onChange={(e) => setTunnelIp(e.target.value)}
+              onChange={(e) => { touchedRef.current = true; setTunnelIp(e.target.value) }}
               disabled={tunnelConnecting}
               className="seg-input flex-1 text-xs font-mono"
             />
@@ -256,7 +301,7 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
               type="text"
               placeholder="49152"
               value={tunnelPort}
-              onChange={(e) => setTunnelPort(e.target.value)}
+              onChange={(e) => { touchedRef.current = true; setTunnelPort(e.target.value) }}
               disabled={tunnelConnecting}
               className="seg-input flex-1 text-xs font-mono"
             />
@@ -281,6 +326,8 @@ export default function DeviceAddView({ onConnected }: DeviceAddViewProps) {
             {tunnelError}
           </p>
         )}
+
+        <WifiDiagnosePanel ip={tunnelIp} port={parseInt(tunnelPort, 10) || DEFAULT_TUNNEL_PORT} />
 
         <p className="text-[10px] text-[var(--color-text-3)] opacity-70">
           {t('wifi.tunnel_admin_hint')}
