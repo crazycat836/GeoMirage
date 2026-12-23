@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<title>GeoMirage</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<style>
+  :root { --bg:#0f1117; --panel:#181b24; --border:#2a2f3d; --text:#e8eaf0; --dim:#9aa1b2; --accent:#4f8cff; --danger:#ff4757; --amber:#f5a524; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.4 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; }
+  body { display:flex; flex-direction:column; padding-bottom: env(safe-area-inset-bottom); }
+  .hidden { display:none !important; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--border); }
+  header b { font-size:16px; }
+  #status { font-size:12px; color:var(--dim); text-align:right; }
+  #map { flex:1; min-height:240px; }
+  #nomap { flex:1; display:flex; align-items:center; justify-content:center; color:var(--dim); padding:20px; text-align:center; }
+  .panel { background:var(--panel); border-top:1px solid var(--border); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#0b0d12; color:var(--text); font-size:16px; }
+  button { padding:11px 8px; border-radius:10px; border:1px solid var(--border); background:#222736; color:var(--text); font-size:14px; font-weight:600; }
+  button:active { opacity:.7; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:var(--danger); }
+  button:disabled { opacity:.4; }
+  #target { font-size:12px; color:var(--dim); font-family: ui-monospace, Menlo, monospace; }
+  #list { max-height:34vh; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+  #list button { text-align:left; font-weight:500; background:transparent; }
+  #msg { font-size:13px; min-height:18px; }
+  #msg.err { color:var(--danger); }
+  #msg.ok { color:#3ecf8e; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button { flex:1; padding:7px; font-size:13px; }
+  .tabs button.on { border-color:var(--accent); color:var(--accent); }
+  #pin { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; }
+  #pin input { max-width:220px; text-align:center; letter-spacing:8px; font-size:26px; }
+  #pin p { color:var(--dim); text-align:center; margin:0; max-width:320px; }
+</style>
+</head>
+<body>
+<section id="pin">
+  <b data-t="title">GeoMirage 手機操控</b>
+  <p data-t="pin_help">請輸入電腦上 GeoMirage「設定 > 手機操控」顯示的 6 位數 PIN。</p>
+  <input id="pinInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}">
+  <button id="pinBtn" class="primary" data-t="pair">配對</button>
+  <div id="pinMsg" class="err"></div>
+</section>
+
+<section id="main" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+  <header><b>GeoMirage</b><div id="status"></div></header>
+  <div id="map"></div>
+  <div id="nomap" class="hidden" data-t="no_map">地圖載入失敗，可用下方搜尋或收藏選擇地點。</div>
+  <div class="panel">
+    <div class="tabs">
+      <button id="tabSearch" class="on" data-t="search">搜尋</button>
+      <button id="tabBookmarks" data-t="bookmarks">收藏</button>
+    </div>
+    <div class="row" id="searchRow">
+      <input id="q" type="search" enterkeyhint="search">
+    </div>
+    <div id="list"></div>
+    <div id="target"></div>
+    <div class="row">
+      <button id="bTeleport" class="primary" data-t="teleport" disabled>瞬移</button>
+      <button id="bWalk" data-t="walk" disabled>走路</button>
+      <button id="bRun" data-t="run" disabled>跑步</button>
+      <button id="bDrive" data-t="drive" disabled>開車</button>
+    </div>
+    <div class="row">
+      <button id="bPause" data-t="pause">暫停</button>
+      <button id="bResume" data-t="resume">繼續</button>
+      <button id="bStop" data-t="stop">停止</button>
+      <button id="bRestore" class="danger" data-t="restore">還原</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+(function () {
+  'use strict';
+  var zh = /^zh/i.test(navigator.language || '');
+  var T = {
+    title: ['GeoMirage 手機操控', 'GeoMirage phone control'],
+    pin_help: ['請輸入電腦上 GeoMirage「設定 > 手機操控」顯示的 6 位數 PIN。', 'Enter the 6-digit PIN shown in GeoMirage under Settings > Phone control.'],
+    pair: ['配對', 'Pair'],
+    wrong_pin: ['PIN 不正確', 'Wrong PIN'],
+    locked: ['錯太多次，請 {n} 秒後再試', 'Too many tries, wait {n} s'],
+    no_map: ['地圖載入失敗，可用下方搜尋或收藏選擇地點。', 'The map could not load. Use search or bookmarks below.'],
+    search: ['搜尋', 'Search'], bookmarks: ['收藏', 'Bookmarks'],
+    search_ph: ['地址、地名或「緯度, 經度」', 'Address, place or "lat, lng"'],
+    teleport: ['瞬移', 'Teleport'], walk: ['走路', 'Walk'], run: ['跑步', 'Run'], drive: ['開車', 'Drive'],
+    pause: ['暫停', 'Pause'], resume: ['繼續', 'Resume'], stop: ['停止', 'Stop'], restore: ['還原', 'Restore'],
+    pick: ['點地圖或從清單選擇目的地', 'Tap the map or pick from the list'],
+    no_device: ['電腦尚未連接 iPhone', 'No iPhone connected'],
+    done: ['已送出', 'Sent'],
+    no_result: ['找不到結果', 'No results'],
+    none: ['沒有收藏', 'No bookmarks'],
+    offline: ['連不到電腦', 'Cannot reach the computer'],
+    cooldown: ['冷卻 {n} 秒', 'Cooldown {n} s'],
+    eta: ['剩 {d}，約 {m} 分鐘', '{d} left, about {m} min'],
+    restore_confirm: ['還原成 iPhone 的真實位置？', 'Restore the real iPhone location?'],
+    idle: ['待機', 'Idle'], moving: ['移動中', 'Moving'], paused: ['已暫停', 'Paused'],
+    devices: ['{n} 台裝置', '{n} devices']
+  };
+  function t(k, v) {
+    var s = (T[k] || [k, k])[zh ? 0 : 1];
+    if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); });
+    return s;
+  }
+  document.documentElement.lang = zh ? 'zh-Hant' : 'en';
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  var $ = function (id) { return document.getElementById(id); };
+  $('q').placeholder = t('search_ph');
+
+  var KEY = 'geomirage.phone.token';
+  var token = localStorage.getItem(KEY) || '';
+  var target = null;
+  var map = null, targetMarker = null, posMarkers = [];
+
+  function show(paired) {
+    $('pin').classList.toggle('hidden', paired);
+    $('main').classList.toggle('hidden', !paired);
+    if (paired) initMap();
+  }
+
+  function setMsg(text, kind) {
+    var m = $('msg');
+    m.textContent = text || '';
+    m.className = kind || '';
+  }
+
+  function api(method, path, body) {
+    var opts = { method: method, headers: { 'X-Phone-Token': token } };
+    if (body !== undefined) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(path, opts).then(function (r) {
+      if (r.status === 401) { token = ''; localStorage.removeItem(KEY); show(false); throw new Error('auth'); }
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { /* not JSON */ }
+        if (!r.ok || !j) throw new Error((j && j.detail) || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+
+  $('pinBtn').addEventListener('click', function () {
+    var pin = $('pinInput').value.trim();
+    $('pinMsg').textContent = '';
+    fetch('api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin }) })
+      .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+      .then(function (x) {
+        if (x.r.ok && x.j.token) { token = x.j.token; localStorage.setItem(KEY, token); show(true); poll(); return; }
+        $('pinMsg').textContent = x.r.status === 429 ? t('locked', { n: x.j.retry_after || 60 }) : t('wrong_pin');
+      })
+      .catch(function () { $('pinMsg').textContent = t('offline'); });
+  });
+  $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pinBtn').click(); });
+
+  function initMap() {
+    if (map || !window.L) {
+      if (!window.L) { $('map').classList.add('hidden'); $('nomap').classList.remove('hidden'); }
+      return;
+    }
+    map = L.map('map', { zoomControl: false }).setView([25.0330, 121.5654], 15);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    map.on('click', function (e) { setTarget(e.latlng.lat, e.latlng.lng, null); });
+  }
+
+  function setTarget(lat, lng, name) {
+    target = { lat: lat, lng: lng };
+    $('target').textContent = (name ? name + '  ' : '') + lat.toFixed(6) + ', ' + lng.toFixed(6);
+    ['bTeleport', 'bWalk', 'bRun', 'bDrive'].forEach(function (id) { $(id).disabled = false; });
+    if (map) {
+      if (!targetMarker) targetMarker = L.marker([lat, lng]).addTo(map);
+      else targetMarker.setLatLng([lat, lng]);
+      if (name) map.setView([lat, lng], Math.max(map.getZoom(), 15));
+    }
+  }
+
+  function renderList(items, emptyKey) {
+    var list = $('list');
+    list.textContent = '';
+    if (!items.length) {
+      var d = document.createElement('div');
+      d.style.color = 'var(--dim)'; d.style.fontSize = '13px';
+      d.textContent = t(emptyKey);
+      list.appendChild(d);
+      return;
+    }
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it.name;
+      b.addEventListener('click', function () { setTarget(it.lat, it.lng, it.name); list.textContent = ''; });
+      list.appendChild(b);
+    });
+  }
+
+  var COORD = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var q = $('q').value.trim();
+    if (!q) return;
+    var m = COORD.exec(q);
+    if (m) { setTarget(parseFloat(m[1]), parseFloat(m[2]), null); $('q').blur(); return; }
+    api('GET', 'api/search?q=' + encodeURIComponent(q))
+      .then(function (j) { renderList(j.results || [], 'no_result'); $('q').blur(); })
+      .catch(function (err) { if (err.message !== 'auth') setMsg(String(err.message), 'err'); });
+  });
+
+  function tab(which) {
+    $('tabSearch').classList.toggle('on', which === 'search');
+    $('tabBookmarks').classList.toggle('on', which === 'bookmarks');
+    $('searchRow').classList.toggle('hidden', which !== 'search');
+    $('list').textContent = '';
+    if (which === 'bookmarks') {
+      api('GET', 'api/bookmarks').then(function (j) { renderList(j.bookmarks || [], 'none'); }).catch(function () {});
+    }
+  }
+  $('tabSearch').addEventListener('click', function () { tab('search'); });
+  $('tabBookmarks').addEventListener('click', function () { tab('bookmarks'); });
+
+  function act(path, body) {
+    setMsg('');
+    api('POST', path, body === undefined ? {} : body)
+      .then(function (j) {
+        if (j.ok) setMsg(t('done'), 'ok');
+        else setMsg((j.errors && j.errors[0]) || t('no_device'), 'err');
+        setTimeout(poll, 400);
+      })
+      .catch(function (err) { if (err.message !== 'auth') setMsg(String(err.message), 'err'); });
+  }
+  $('bTeleport').addEventListener('click', function () { if (target) act('api/teleport', target); });
+  $('bWalk').addEventListener('click', function () { if (target) act('api/navigate', { lat: target.lat, lng: target.lng, mode: 'walking' }); });
+  $('bRun').addEventListener('click', function () { if (target) act('api/navigate', { lat: target.lat, lng: target.lng, mode: 'running' }); });
+  $('bDrive').addEventListener('click', function () { if (target) act('api/navigate', { lat: target.lat, lng: target.lng, mode: 'driving' }); });
+  $('bPause').addEventListener('click', function () { act('api/pause'); });
+  $('bResume').addEventListener('click', function () { act('api/resume'); });
+  $('bStop').addEventListener('click', function () { act('api/stop'); });
+  $('bRestore').addEventListener('click', function () { if (confirm(t('restore_confirm'))) act('api/restore'); });
+
+  var centered = false;
+  function fmtDist(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m'; }
+  function poll() {
+    if (!token) return;
+    api('GET', 'api/status').then(function (j) {
+      var ds = j.devices || [];
+      var st = $('status');
+      if (!ds.length) { st.textContent = t('no_device'); return; }
+      var d = ds[0];
+      var parts = [];
+      if (ds.length > 1) parts.push(t('devices', { n: ds.length }));
+      parts.push(d.paused ? t('paused') : (d.state === 'idle' || d.state === 'teleporting' ? t('idle') : t('moving')));
+      if (d.distance_remaining > 0 && !d.paused) parts.push(t('eta', { d: fmtDist(d.distance_remaining), m: Math.max(1, Math.round(d.eta_seconds / 60)) }));
+      if (d.cooldown_remaining > 0) parts.push(t('cooldown', { n: Math.ceil(d.cooldown_remaining) }));
+      st.textContent = parts.join(' · ');
+      if (!map) return;
+      posMarkers.forEach(function (mk) { mk.remove(); });
+      posMarkers = ds.filter(function (x) { return x.lat != null; }).map(function (x) {
+        return L.circleMarker([x.lat, x.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#4f8cff', fillOpacity: 1 }).addTo(map);
+      });
+      if (!centered && d.lat != null) { map.setView([d.lat, d.lng], 16); centered = true; }
+    }).catch(function (err) { if (err.message !== 'auth') $('status').textContent = t('offline'); });
+  }
+
+  show(!!token);
+  if (token) poll();
+  setInterval(function () { if (!document.hidden) poll(); }, 2000);
+  $('target').textContent = t('pick');
+})();
+</script>
+</body>
+</html>

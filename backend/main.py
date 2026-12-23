@@ -339,6 +339,12 @@ async def lifespan(application: FastAPI):
         logger.exception("shutdown: watchdog task raised during teardown")
 
     app_state.save_settings()
+    # Phone control first, so a phone can't start a move mid-teardown.
+    try:
+        from api.phone.server import phone_server
+        await phone_server.stop()
+    except Exception:
+        logger.exception("shutdown: stopping phone control failed")
     from services.wifi_tunnel_service import cancel_watchdog, tunnel as wifi_tunnel
     await _shutdown_devices(app_state, wifi_tunnel, cancel_watchdog)
 
@@ -475,6 +481,7 @@ from api.bookmarks import router as bookmarks_router
 from api.websocket import router as ws_router
 from api.system import router as system_router
 from api.usage import router as usage_router
+from api.phone import router as phone_control_router
 
 app.include_router(device_router)
 app.include_router(wifi_tunnel_router)
@@ -483,6 +490,7 @@ app.include_router(route_router)
 app.include_router(geocode_router)
 app.include_router(system_router)
 app.include_router(usage_router)
+app.include_router(phone_control_router)
 app.include_router(bookmarks_router)
 app.include_router(ws_router)
 
