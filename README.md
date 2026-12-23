@@ -10,9 +10,6 @@
   <a href="https://github.com/crazycat836/GeoMirage/releases/latest">
     <img alt="最新版本" src="https://img.shields.io/github/v/release/crazycat836/GeoMirage?style=for-the-badge&color=2d3748">
   </a>
-  <a href="https://github.com/crazycat836/GeoMirage/actions/workflows/ci.yml">
-    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/crazycat836/GeoMirage/ci.yml?branch=main&style=for-the-badge&label=CI">
-  </a>
   <a href="LICENSE">
     <img alt="License" src="https://img.shields.io/badge/license-MIT-2d3748?style=for-the-badge">
   </a>
@@ -287,7 +284,10 @@ sudo python3 start.py --open
 # 開發：Electron 殼（另外啟動後端）
 cd frontend && npm start
 
-# 測試與檢查
+# 測試與檢查：一次跑完下面全部（先 pip install pytest pytest-asyncio）
+python3 tools/run_checks.py          # 加 --bundle 會另外打包後端（需要 pyinstaller）
+
+# 只跑其中一項
 cd backend && python3 -m pytest tests
 cd frontend && npm test
 cd frontend && ./node_modules/.bin/tsc --noEmit -p tsconfig.json
@@ -298,7 +298,7 @@ python3 tools/gen_ws_types.py        # 改了 backend/models/ws_events.py 後重
 python3 tools/usage_report.py --days 30
 ```
 
-CI（`.github/workflows/ci.yml`）在 push 與 PR 到 `main` 時執行：分層檢查、WS 型別是否為最新、前端 tsc 與 vitest、後端 pytest。
+測試在本機執行，push 與開 PR 都不會觸發 GitHub Actions。需要在乾淨的機器上驗證時，到 Actions 頁面手動執行 CI（`.github/workflows/ci.yml`）。
 
 ### 發布
 

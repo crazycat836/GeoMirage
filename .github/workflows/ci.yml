@@ -1,17 +1,11 @@
 name: CI
 
 on:
-  # Every push on any branch runs the full suite, so a broken commit is
-  # caught before it reaches a PR or a release.
-  push:
-    branches: ["**"]
-  pull_request:
-    branches: [main]
+  # Manual only (Actions > CI > Run workflow). The same checks run locally
+  # with `python3 tools/run_checks.py`; keep the two in step.
   workflow_dispatch:
 
-# A push to main while a PR is open against the same branch would
-# otherwise queue two redundant runs. Cancel any in-flight job on the
-# same ref.
+# Starting it again on the same ref cancels the run in progress.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
