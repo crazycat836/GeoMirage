@@ -7,7 +7,7 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Taipei
-    # One PR per week instead of one per package; CI runs once.
+    # One PR per week instead of one per package.
     # Security updates ignore version-update groups, so give them their own
     # group; otherwise each vulnerable package opens a separate PR.
     groups:
