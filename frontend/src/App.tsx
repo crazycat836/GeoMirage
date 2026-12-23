@@ -27,7 +27,6 @@ import { AvatarProvider } from './contexts/AvatarContext'
 // Components
 import MapView from './components/MapView'
 import EtaBar from './components/EtaBar'
-import UpdateChecker from './components/UpdateChecker'
 // Shell components
 import TopBar from './components/shell/TopBar'
 import Brand from './components/shell/Brand'
@@ -492,9 +491,6 @@ function AppShell() {
           onOpenDevices={openDevicesPanel}
           onSaveRoute={openSaveRoute}
         />
-        {/* Held back until the backend has answered once, so the update
-            prompt doesn't pile onto the start-up password dialog. */}
-        {health.ws !== 'starting' && <UpdateChecker />}
       </div>
 
       {/* Floating overlay components — siblings of the map container so

@@ -52,7 +52,7 @@ export function useEscLayer(active: boolean, onEscape: () => void, busy = false)
   // Both are layout effects so the layer and its keydown listener exist by
   // the time the surface is on screen. As passive effects they ran after
   // paint, leaving a window where the dialog was visible but Escape did
-  // nothing (under load this made UpdateChecker's Escape test flaky).
+  // nothing (under load this made dialog Escape tests flaky).
   //
   // Track this surface on the layer stack for the whole time it is open.
   // Kept separate from the keydown effect so `busy` / `onEscape` identity
