@@ -1,5 +1,5 @@
-pymobiledevice3>=11.78.1
-fastapi>=0.168.3
+pymobiledevice3>=11.83.2
+fastapi>=0.168.4
 uvicorn[standard]>=0.58.0
 websockets>=17.4
 gpxpy>=1.6.2
